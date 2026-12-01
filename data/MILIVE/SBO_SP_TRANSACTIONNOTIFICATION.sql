@@ -602,6 +602,11 @@ IF :object_type = '2' AND (:transaction_type = 'A' OR :transaction_type = 'U') T
             END IF;
 
         END IF;
+
+        IF :transaction_type = 'A' AND LOWER(IFNULL(UsrCod,'')) NOT IN ('sap01', 'manager', 'sap02') THEN
+            error := -20028;
+            error_message := N'You are not allowed to create Vendor Business Partners.';
+        END IF;
     END IF; -- CardType = 'S'
 END IF; -- Object_type = '2'
 ------------------------ END BUSINESS PARTNER MASTER VALIDATIONS -------------------------------
@@ -4891,7 +4896,7 @@ End If;
 ----------------------------------------------
 -- FORM Name   : Delivery
 -- Note        : This SP will restrict user to create Delivery after 6:15 PM.
-/*IF object_type = '15' AND (:transaction_type ='A' ) THEN
+IF object_type = '15' AND (:transaction_type ='A' ) THEN
 DECLARE tim varchar(50);
 DECLARE Series varchar(50);
 	(select "CreateTS" into tim from ODLN WHERE "DocEntry" = list_of_cols_val_tab_del);
@@ -4914,7 +4919,7 @@ DECLARE Series varchar(50);
 			error_message := N'Not allowed to enter after 6:15 PM..';
 		END IF;
 END IF;
-*/
+
 ----------------------------------------
 IF object_type = '15' AND (:transaction_type = 'A') THEN
 DECLARE entry int;

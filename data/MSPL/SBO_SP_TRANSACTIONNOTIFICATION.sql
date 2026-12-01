@@ -565,6 +565,12 @@ IF :object_type = '2' AND (:transaction_type = 'A' OR :transaction_type = 'U') T
             END IF;
 
         END IF;
+
+        IF :transaction_type = 'A' AND LOWER(IFNULL(UsrCod,'')) NOT IN ('sap01', 'manager', 'sap02') THEN
+            error := -20028;
+            error_message := N'You are not allowed to create Vendor Business Partners.';
+        END IF;
+
     END IF; -- CardType = 'S'
 END IF; -- Object_type = '2'
 ------------------------ END BUSINESS PARTNER MASTER VALIDATIONS -------------------------------
