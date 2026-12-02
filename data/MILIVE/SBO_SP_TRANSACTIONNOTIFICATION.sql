@@ -6926,22 +6926,19 @@ END IF;
 IF object_type = '202' AND (:transaction_type = 'A' or :transaction_type='U') THEN
 DECLARE TankerPRO Nvarchar(50);
 DECLARE ItemCodePRO Nvarchar(50);
-DECLARE ItemCode1PRO Nvarchar(50);
-DECLARE MinPRO Nvarchar(50);
-DECLARE MaxPRO Nvarchar(50);
+DECLARE PMLinesPRO int;
 
-	SELECT Min(T0."VisOrder") INTO MinPRO from WOR1 T0 where T0."DocEntry" =:list_of_cols_val_tab_del;
-	SELECT Max(T0."VisOrder") INTO MaxPRO from WOR1 T0 where T0."DocEntry" =:list_of_cols_val_tab_del;
-	select T1."U_UNE_LINE" into TankerPRO from OWOR T1 WHERE T1."DocEntry" = :list_of_cols_val_tab_del;
-	select T1."ItemCode" into ItemCodePRO from OWOR T1 WHERE T1."DocEntry" = :list_of_cols_val_tab_del;
-	WHILE MinPRO<=MaxPRO DO
-		select T1."ItemCode" into ItemCode1PRO from WOR1 T1 WHERE T1."DocEntry" = :list_of_cols_val_tab_del and T1."VisOrder"=MinPRO;
-		IF TankerPRO = 'Y' and ItemCodePRO LIKE 'PC%' and ItemCode1PRO LIKE '%PM%' then
-			error :=154;
-			error_message := N'Not allowed to add packing material...';
-		END IF;
-		MinPRO := MinPRO+1;
-	END WHILE;
+	SELECT MAX(T1."U_UNE_LINE"), MAX(T1."ItemCode") INTO TankerPRO, ItemCodePRO
+	FROM OWOR T1 WHERE T1."DocEntry" = :list_of_cols_val_tab_del;
+
+	SELECT COUNT(*) INTO PMLinesPRO
+	FROM WOR1 T1
+	WHERE T1."DocEntry" = :list_of_cols_val_tab_del AND T1."ItemCode" LIKE '%PM%';
+
+	IF :TankerPRO = 'Y' AND :ItemCodePRO LIKE 'PC%' AND :PMLinesPRO > 0 THEN
+		error := 154;
+		error_message := N'Not allowed to add packing material...';
+	END IF;
 END IF;
 
 IF object_type = '202' AND (:transaction_type = 'A' or :transaction_type='U') THEN
