@@ -1239,8 +1239,8 @@ Inner Join OITM T2 on T1."ItemCode"=T2."ItemCode"
 where T0."CANCELED"='N' and (T1."ItemCode" like 'PC%' OR T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') AND T1."BaseType"<>'1470000113'
 and T0."DocEntry"=:list_of_cols_val_tab_del;
 
-Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'sap2@matangiindustries.com'
-				   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'sap2@matangiindustries.com'
+Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'pclead@matangiindustries.com'
+				   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'pclead@matangiindustries.com'
 			  		   END
 					  ) INTO MailID
 FROM POR1 T1 WHERE T1."DocEntry"=:list_of_cols_val_tab_del;
@@ -1251,7 +1251,7 @@ If :Temp > 0 then
 
 		--MailID:= '';
 		Mobile := '';
-		--EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
+		EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
 		ObjectType := 'F';
 		Mobi_TYPE := 'PO Generated PC,DI,OF - MILIVE (DJ)';
 		Select CURRENT_SCHEMA Into DBName from Dummy;
@@ -1275,8 +1275,8 @@ If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
 
-		Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'sap2@matangiindustries.com'
-						   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'sap2@matangiindustries.com'
+		Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'pclead@matangiindustries.com'
+						   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'pclead@matangiindustries.com'
 					  		   END
 							  ) INTO MailID
 		FROM POR1 T1 WHERE T1."DocEntry"=DocEntry;
@@ -1284,7 +1284,7 @@ If :Temp > 0 then
 		--MailID:= '';
 		Mobile := '';
 		EmailCC := '';
-		EmailBCC := '';
+		EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
 		ObjectType := 'G';
 		Mobi_TYPE := 'PR to PO Generated PC,SC/DI,OF - MILIVE (DJ)';
 		Select CURRENT_SCHEMA Into DBName from Dummy;
@@ -1306,9 +1306,9 @@ where T0."CANCELED"='N' and T1."BaseType"='1470000113' and T2."ItmsGrpCod" in ('
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'sap2@matangiindustries.com';
+		MailID:= 'pclead@matangiindustries.com';
 		Mobile := '';
-		--EmailCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
+		EmailCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
 		EmailBCC := '';
 		ObjectType := 'E';
 		Mobi_TYPE := 'PO Generate for PR MILIVE U1 (DJ)';
@@ -1330,7 +1330,7 @@ IF (:object_type = '20' AND (:transaction_type = 'A' or :transaction_type = 'U')
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPDN T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
 
-		MailID = 'sap@matangiindustries.com';
+		MailID = 'pclead@matangiindustries.com';
 		Mobile := '';
 		EmailCC := '';
 		EmailBCC := 'sap2@matangiindustries.com';
@@ -1601,6 +1601,101 @@ FROM POR1 T1 WHERE  T1."TaxCode" like 'IGST%' and (T1."ItemCode" like '%SER%') a
 		Select CURRENT_SCHEMA Into DBName from Dummy;
 		If(:DBName = 'MILIVE') Then
 		CALL "MOBIALERT"."Add_Config_Proc" (122,:DocEntry,:transaction_type,:MailID,:Mobile,:EmailCC,:EmailBCC,:ObjectType,:Mobi_TYPE);
+		END IF;
+	End If;
+End If;
+
+-------------------------------------------------------------------------
+-- AR Invoice: send mail when an item is invoiced for the FIRST time
+-------------------------------------------------------------------------
+IF (:object_type = '13' AND :transaction_type = 'A') THEN
+
+	-- Count lines in this invoice whose item has never appeared on any other AR invoice
+	SELECT COUNT(*) INTO Temp
+	FROM INV1 T1
+	INNER JOIN OINV T0 ON T0."DocEntry" = T1."DocEntry"
+	WHERE T1."DocEntry" = :list_of_cols_val_tab_del
+	  AND T0."CANCELED" = 'N'                 -- skip cancellation documents
+	  AND T1."ItemCode" IS NOT NULL           -- skip service-type lines
+	  AND NOT EXISTS (
+	        SELECT 1
+	        FROM INV1 X
+	        WHERE X."ItemCode" = T1."ItemCode"
+	          AND X."DocEntry" <> T1."DocEntry"   -- any OTHER invoice
+	  );
+
+	IF :Temp > 0 THEN
+
+		SELECT T0."DocEntry" INTO DocEntry FROM OINV T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+
+		SELECT T2."Email", T2."Memo" INTO MailID, EmailCC
+		FROM OINV T0
+		INNER JOIN OCRD T1 ON T0."CardCode" = T1."CardCode"
+		INNER JOIN OSLP T2 ON T1."SlpCode" = T2."SlpCode"
+		WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+
+		MailID     := 'rndhead@matangiindustries.com,rnd@matangiindustries.com,rnd2@matangiindustries.com';
+		EmailCC    := 'bde1@matangiindustries.com';
+		Mobile     := '';
+		EmailBCC   := 'sap1@matangiindustries.com';
+		ObjectType := 'P';
+		Mobi_TYPE  := 'First AR Invoice for Item';
+
+		SELECT CURRENT_SCHEMA INTO DBName FROM DUMMY;
+		IF (:DBName = 'MILIVE') THEN
+			CALL "MOBIALERT"."Add_Config_Proc" (1113, :DocEntry, :transaction_type, :MailID, :Mobile, :EmailCC, :EmailBCC, :ObjectType, :Mobi_TYPE);
+			--
+		END IF;
+
+	END IF;
+END IF;
+
+-----------------------------Sample Request: Response from Customer Notification Email to RND------------------------------------------------------
+
+IF (:object_type = '23' AND :transaction_type = 'U') THEN
+
+	select count(*) into Temp
+	from OQUT T0
+	JOIN QUT1 T1 ON T0."DocEntry" = T1."DocEntry"
+	Where T0."DocEntry" = :list_of_cols_val_tab_del
+	  AND T0."CANCELED" = 'N'
+	  AND T1."U_Department" = 'RND'
+	  AND IFNULL(TO_NVARCHAR(T1."U_ResFrCust"), '') <> ''
+	  AND IFNULL(TO_NVARCHAR(T1."U_ResFrCust"), '') <>
+	      IFNULL((SELECT TO_NVARCHAR(A."U_ResFrCust")
+	              FROM ADO1 A
+	              WHERE A."ObjType" = '23'
+	                AND A."DocEntry" = T1."DocEntry"
+	                AND A."LineNum"  = T1."LineNum"
+	                AND A."LogInstanc" = (SELECT MAX(B."LogInstanc") FROM ADOC B
+	                                      WHERE B."ObjType" = '23' AND B."DocEntry" = T1."DocEntry")
+	             ), '');
+
+	If :Temp > 0 then
+
+		SELECT T0."DocEntry" INTO DocEntry FROM OQUT T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+
+		SELECT
+			CASE
+				WHEN IFNULL(TRIM(T1."Email"), '') <> '' AND IFNULL(TRIM(T1."Memo"), '') <> ''
+					THEN TRIM(T1."Email") || ',' || TRIM(T1."Memo")
+				WHEN IFNULL(TRIM(T1."Email"), '') <> ''
+					THEN TRIM(T1."Email")
+				ELSE IFNULL(TRIM(T1."Memo"), '')
+			END
+		INTO EmailCC
+		FROM OQUT T0
+		LEFT JOIN OSLP T1 ON T1."SlpCode" = T0."SlpCode"
+		WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+
+		MailID := 'rndhead@matangiindustries.com,rnd@matangiindustries.com,rnd2@matangiindustries.com';
+		Mobile := '';
+		EmailBCC := 'sap1@matangiindustries.com';
+		ObjectType := 'L';
+		Mobi_TYPE := 'Sample Request Response';
+		Select CURRENT_SCHEMA Into DBName from Dummy;
+		If(:DBName = 'MILIVE') Then
+			CALL "MOBIALERT"."Add_Config_Proc" (459,:DocEntry,:transaction_type,:MailID,:Mobile,:EmailCC,:EmailBCC,:ObjectType,:Mobi_TYPE);
 		END IF;
 	End If;
 End If;
