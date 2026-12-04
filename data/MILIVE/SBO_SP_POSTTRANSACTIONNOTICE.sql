@@ -481,7 +481,7 @@ If :Temp > 0 then
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
 		MailID:= 'eni@matangiindustries.com,project1@matangiindustries.com';
 		Mobile := '';
-		EmailCC := 'devarsh@matangiindustries.com,unithead1@matangiindustries.com,purchasemgr@matangiindustries.com';
+		EmailCC := 'unithead1@matangiindustries.com,purchasemgr@matangiindustries.com';
 		EmailBCC := '';
 		ObjectType := 'P';
 		Mobi_TYPE := 'Po Generated U1';
@@ -1306,7 +1306,7 @@ where T0."CANCELED"='N' and T1."BaseType"='1470000113' and T2."ItmsGrpCod" in ('
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'pclead@matangiindustries.com';
+		MailID:= 'sap2@matangiindustries.com';
 		Mobile := '';
 		EmailCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
 		EmailBCC := '';

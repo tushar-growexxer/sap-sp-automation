@@ -17288,7 +17288,7 @@ END IF;
 
 
 
-/*IF Object_type='112' and (:transaction_type ='A' OR :transaction_type = 'U') Then
+IF Object_type='112' and (:transaction_type ='A' OR :transaction_type = 'U') Then
 DECLARE MinSO int;
 DECLARE MaxSO int;
 DECLARE SOItemCode nvarchar(50);
@@ -17387,7 +17387,7 @@ if DraftObj = 13 THEN
 	END WHILE;
 END IF;
 END IF;
-*/
+
 
 ----------------- Alias name not match--------
 
@@ -20282,93 +20282,93 @@ select T1."ItemCode" into Item from WTR1 T1 where T1."DocEntry" = :list_of_cols_
             error_message := 'The PCRM from 2PC-QC cannot be moved to any warehouse other than 2PC-QCR,2PC-RAW,2PC-FLOR';
         end if;
         if FromWhs = '2BT' and ToWhs not in ('1BT','2PC-RAW','2PC-FLOR','2PC-QC','2PC-QCR','2PC-TRD') then
-            error := -1033;
+            error := -1032;
             error_message := 'The PCRM from 2BT cannot be moved to any warehouse other than 1BT,2PC-RAW,2PC-FLOR,2PC-QC,2PC-QCR';
         end if;
 	end if;
 	if Item like 'PCPM%' then
 		if FromWhs = '2PC-PAC' and ToWhs not in ('2EX1PCPM','2BT','2RGP','2PCPACTU') then
-            error := -1034;
+            error := -1033;
             error_message := 'The PCPM from 2PC-PAC cannot be moved to any warehouse other than 2EX1PCPM,2BT';
         end if;
 		if FromWhs = '2EX1PCPM' and ToWhs not in ('2PC-PAC','2BT','2RGP') then
-            error := -1035;
+            error := -1034;
             error_message := 'The PCPM from 2EX1PCPM cannot be moved to any warehouse other than 2PC-PAC,2BT';
         end if;
 		if FromWhs = '2BT' and ToWhs not in ('2PC-PAC','2EX1PCPM') then
-            error := -1036;
+            error := -1035;
             error_message := 'The PCPM from 2BT cannot be moved to any warehouse other than 2PC-PAC,2EX1PCPM';
         end if;
 	end if;
 	if Item like 'NU%' then
         if FromWhs = '2NU' and ToWhs not in ('2BT','2RGP') then
-            error := -1038;
+            error := -1036;
             error_message := 'The NU Item from 2NU cannot be moved to any warehouse other than 2BT';
         end if;
 	end if;
 	if Item like 'OFFG%' then
     	if FromWhs = '2OF-FG' and ToWhs not in ('2EX1OFFG','2OF-FLOR','2BT','2OF-TRD') then
-            error := -1022;
+            error := -1037;
             error_message := 'The OFFG from 2OF-FG cannot be moved to any warehouse other than 2EX1OFFG,2OF-FLOR,2BT';
         end if;
         if FromWhs = '2OF-FLOR' and ToWhs not in ('2OF-FG','2OF-QC','2EX1OFFG') then
-            error := -1023;
+            error := -1038;
             error_message := 'The OFFG from 2OF-FLOR cannot be moved to any warehouse other than 2OF-FG,2OF-QC,2EX1OFFG';
         end if;
         if FromWhs = '2OF-QC' and ToWhs not in ('2OF-FLOR','2OF-QCR','2BT') then
-            error := -1024;
+            error := -1039;
             error_message := 'The OFFG from 2OF-QC cannot be moved to any warehouse other than 2OF-FLOR,2OF-QCR';
         end if;
 		if FromWhs = '2OF-QCR' and ToWhs not in ('2EX1QCR','2BT') then
-            error := -1025;
+            error := -1040;
             error_message := 'The OFFG from 2OF-QCR cannot be moved to any warehouse other than 2EX1QCR,2BT';
         end if;
 		if FromWhs = '2BT' and ToWhs not in ('1BT','2OF-FG','2EXOFFG','2OF-FLOR','2OF-QCR','2EX1QCR','2OF-TRD') then
-            error := -1026;
+            error := -1041;
             error_message := 'The OFFG from 2BT cannot be moved to any warehouse other than 1BT,2OF-FG,2EX1OFFG,2OF-FLOR,2OF-QCR,2EX1QCR';
         end if;
 		if FromWhs = '2EX1QCR' and ToWhs not in ('2BT','2OF-QCR') then
-            error := -1027;
+            error := -1042;
             error_message := 'The OFFG from 2EX1QCR cannot be moved to any warehouse other than 2BT,2OF-QCR';
         end if;
         if FromWhs = '2EXOFFG' and ToWhs not in ('2OF-FG','2OF-FLOR','2BT') then
-            error := -1028;
+            error := -1043;
             error_message := 'The OFFG from 2EXOFFG cannot be moved to any warehouse other than 2OF-FG,2OF-FLOR,2BT';
         end if;
 	end if;
 	if Item like 'OFRM%' then
 		if FromWhs = '2OF-RAW' and ToWhs not in ('2OF-FLOR','2BT','2OF-TRD') then
-            error := -1029;
+            error := -1044;
             error_message := 'The OFRM from 2OF-RAW cannot be moved to any warehouse other than 2OF-FLOR,2BT';
         end if;
 		if FromWhs = '2OF-FLOR' and ToWhs not in ('2OF-RAW','2OF-QC') then
-            error := -1030;
+            error := -1045;
             error_message := 'The OFRM from 2OF-FLOR cannot be moved to any warehouse other than 2OF-RAW,2OF-QC';
         end if;
 		if FromWhs = '2OF-QC' and ToWhs not in ('2OF-QCR','2OF-RAW','2OF-FLOR','2BT') then
-            error := -1031;
+            error := -1046;
             error_message := 'The OFRM from 2OF-QC cannot be moved to any warehouse other than 2OF-QCR,2OF-RAW,2OF-FLOR';
         end if;
         if FromWhs = '2BT' and ToWhs not in ('1BT','2OF-RAW','2OF-FLOR','2OF-QC','2EXOFRM') then
-            error := -1033;
+            error := -1047;
             error_message := 'The OFRM from 2BT cannot be moved to any warehouse other than 1BT,2OF-RAW,2OF-FLOR';
         end if;
         if FromWhs = '2EXOFRM' and ToWhs not in ('2OF-RM','2OF-FLOR','2BT') then
-            error := -1028;
+            error := -1048;
             error_message := 'The OFRM from 2EXOFRM cannot be moved to any warehouse other than 2OF-RM,2OF-FLOR,2BT';
         end if;
 	end if;
 	if Item like 'DIFG%' then
 		if FromWhs = '2DI-QC' and ToWhs not in ('2DI-QCR','2DI-FG','2BT') then
-            error := -1031;
+            error := -1049;
             error_message := 'The DIFG from 2DI-QC cannot be moved to any warehouse other than 2OF-QCR,2OF-RAW,2OF-FLOR';
         end if;
         if FromWhs = '2BT' and ToWhs not in ('1BT','2DI-FG','2DI-QC','2EXDIFG','2DI-QCR') then
-            error := -1033;
+            error := -1050;
             error_message := 'The DIFG from 2BT cannot be moved to any warehouse other than 1BT,2OF-RAW,2OF-FLOR';
         end if;
         if FromWhs = '2EXDIFG' and ToWhs not in ('2DI-FG','2BT') then
-            error := -1028;
+            error := -1051;
             error_message := 'The DIFG from 2EXDIFG cannot be moved to any warehouse other than 2DI-FG,2DI-FLOR,2BT';
         end if;
 	end if;
@@ -20393,93 +20393,93 @@ select T1."WhsCode" into ToWhs from WTR1 T1 where T1."DocEntry" = :list_of_cols_
 select T1."ItemCode" into Item from WTR1 T1 where T1."DocEntry" = :list_of_cols_val_tab_del and T1."VisOrder"=MinIT;
 if Item like '%FG%' then
     	if FromWhs = 'PC-FG' and ToWhs not in ('1BT') then
-            error := -1037;
+            error := -1052;
             error_message := 'The PCFG from PC-FG cannot be moved to any warehouse other than 1BT';
         end if;
         if FromWhs = 'PC-QC' and ToWhs not in ('PC-QCR','PC-FG','1BT') then
-            error := -1038;
+            error := -1053;
             error_message := 'The PCFG from PC-QC cannot be moved to any warehouse other than PC-QCR,PC-FG';
         end if;
 		if FromWhs = 'PC-QCR' and ToWhs not in ('1BT') then
-            error := -1039;
+            error := -1054;
             error_message := 'The PCFG from PC-QCR cannot be moved to any warehouse other than 1BT';
         end if;
 		if FromWhs = '1BT' and ToWhs not in ('DI-TRD','PC-FG','PC-QCR','DI-FG','DI-QCR','OF-FG', 'OF-QC', 'OF-QCR','PC-QC-TR','PC-TRD','OF-TRD') then
-            error := -1040;
+            error := -1055;
             error_message := 'The PCFG from 1BT cannot be moved to any warehouse other than 2BT,PC-FG,PC-QCR,DI-FG,DI-QCR';
         end if;
 		if FromWhs = 'DI-FG' and ToWhs not in ('1BT','DI-TRD') then
-            error := -1041;
+            error := -1056;
             error_message := 'The DIFG from DI-FG cannot be moved to any warehouse other than 1BT';
         end if;
         if FromWhs = 'DI-QC' and ToWhs not in ('DI-QCR','DI-FG') then
-            error := -1042;
+            error := -1057;
             error_message := 'The DIFG from DI-QC cannot be moved to any warehouse other than DI-QCR,DI-FG';
         end if;
         if FromWhs = 'DI-QCR' and ToWhs not in ('1BT') then
-            error := -1043;
+            error := -1058;
             error_message := 'The DIFG from DI-QCR cannot be moved to any warehouse other than 1BT';
         end if;
         if FromWhs = 'OF-QC' and ToWhs not in ('OF-QCR','OF-FG','1BT') then
-            error := -1119;
+            error := -1059;
             error_message := 'The OFFG from OF-QC cannot be moved to any warehouse other than OF-QCR,OF-FG';
         end if;
         if FromWhs = 'OF-FG' and ToWhs not in ('1BT','OF-TRD') then
-            error := -1119;
+            error := -1060;
             error_message := 'The OFFG from OF-FG cannot be moved to any warehouse other than 1BT';
         end if;
         if FromWhs = 'OF-QCR' and ToWhs not in ('1BT') then
-            error := -1119;
+            error := -1061;
             error_message := 'The OFFG from OF-QCR cannot be moved to any warehouse other than 1BT';
         end if;
 	end if;
 	if Item like '%RM%' then
 		if FromWhs = 'PC-RAW' and ToWhs not in ('1BT','PC-TRD') and Item <> 'PCRM0018' then
-            error := -1045;
+            error := -1062;
             error_message := 'The PCRM from PC-RAW cannot be moved to any warehouse other than 1BT';
         end if;
 		if FromWhs = 'PC-QC' and ToWhs not in ('PC-QCR','PC-RAW','1BT') then
-            error := -1046;
+            error := -1063;
             error_message := 'The PCRM from PC-QC cannot be moved to any warehouse other than PC-QCR,PC-RAW';
         end if;
 		if FromWhs = '1BT' and ToWhs not in ('DI-RAW','PC-RAW','OF-QC','OF-RAW','PC-QC','DI-QC','DI-TRD','PC-QCR') then
-            error := -1047;
+            error := -1064;
             error_message := 'The PCRM from 1BT cannot be moved to any warehouse other than DI-RAW,PC-RAW';
         end if;
 		if FromWhs = 'DI-RAW' and ToWhs not in ('1BT') then
-            error := -1048;
+            error := -1065;
             error_message := 'The DIRM from DI-RAW cannot be moved to any warehouse other than 1BT';
         end if;
         if FromWhs = 'DI-QC' and ToWhs not in ('DI-QCR','DI-RAW','1BT') then
-            error := -1049;
+            error := -1066;
             error_message := 'The DIRM from DI-QC cannot be moved to any warehouse other than DI-QCR,DI-RAW';
         end if;
         if FromWhs = 'OF-QC' and ToWhs not in ('OF-QCR','OF-RAW','1BT') then
-            error := -1118;
+            error := -1067;
             error_message := 'The OFRM from OF-QC cannot be moved to any warehouse other than OF-QCR,OF-RAW';
         end if;
 		if FromWhs = 'OF-RAW' and ToWhs not in ('1BT') then
-            error := -1045;
+            error := -1068;
             error_message := 'The OFRM from OF-RAW cannot be moved to any warehouse other than 1BT';
         end if;
 	end if;
 	if Item like '%PM%' then
 		if FromWhs = 'PC-PAC' and ToWhs not in ('1BT') then
-            error := -1050;
+            error := -1069;
             error_message := 'The PCPM from PC-PAC cannot be moved to any warehouse other than 1BT';
         end if;
 		if FromWhs = '1BT' and ToWhs not in ('PC-PAC','DI-PACK') then
-            error := -1051;
+            error := -1070;
             error_message := 'The PM from 1BT cannot be moved to any warehouse other than PC-PAC,DI-PACK';
         end if;
 		if FromWhs = 'DI-PACK' and ToWhs not in ('1BT') then
-            error := -1052;
+            error := -1071;
             error_message := 'The DIPM from DI-PACK cannot be moved to any warehouse other than 1BT';
         end if;
 	end if;
 	if Item like 'NU%' then
 		if FromWhs = '1NU' and ToWhs not in ('1BT','1RGP') then
-            error := -1037;
+            error := -1072;
             error_message := 'The NU Item from 1NU cannot be moved to any warehouse other than 1BT';
         end if;
 	end if;
