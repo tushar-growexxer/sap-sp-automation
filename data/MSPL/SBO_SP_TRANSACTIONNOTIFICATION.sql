@@ -1114,15 +1114,33 @@ IF Object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
                 error_message := N'Please enter Commission Percentage and check Commission value. [DRAFT]';
             END IF;
 
-            -- Validation 31024: HSN Code Check
-            IF SOItemCode NOT IN ('SER0121', 'WSTG0001','SER0038') THEN
-                SELECT concat(concat(concat(concat("Chapter",'.'),"Heading"),'.'),"SubHeading") INTO ItmHSN FROM OCHP T0 INNER JOIN OITM T1 ON T0."AbsEntry" = T1."ChapterID" WHERE T1."ItemCode" = SOItemCode;
-                SELECT concat(concat(concat(concat("Chapter",'.'),"Heading"),'.'),"SubHeading") INTO InvHSN FROM OCHP T0 INNER JOIN DRF1 T1 ON T1."HsnEntry" = T0."AbsEntry" JOIN ODRF ON ODRF."DocEntry" = T1."DocEntry" WHERE T1."DocEntry" = :list_of_cols_val_tab_del AND T1."VisOrder" = MinSO AND ODRF."ObjType" = 17;
-                IF ItmHSN <> InvHSN THEN
-                    error := 31035;
-                    error_message := 'HSN Code mismatch for item ' || SOItemCode || '. [DRAFT]';
-                END IF;
-            END IF;
+-- Validation 31024: HSN Code Check
+IF SOItemCode NOT IN ('SER0121', 'WSTG0001', 'SER0038') THEN
+
+    ItmHSN := NULL;
+    InvHSN := NULL;
+
+    SELECT MAX(T0."Chapter" || '.' || T0."Heading" || '.' || T0."SubHeading")
+      INTO ItmHSN
+      FROM OITM T1
+      LEFT JOIN OCHP T0 ON T0."AbsEntry" = T1."ChapterID"
+     WHERE T1."ItemCode" = :SOItemCode;
+
+    SELECT MAX(T0."Chapter" || '.' || T0."Heading" || '.' || T0."SubHeading")
+      INTO InvHSN
+      FROM DRF1 T1
+     INNER JOIN ODRF T2 ON T2."DocEntry" = T1."DocEntry"
+      LEFT JOIN OCHP T0 ON T0."AbsEntry" = T1."HsnEntry"
+     WHERE T1."DocEntry" = :list_of_cols_val_tab_del
+       AND T1."VisOrder" = :MinSO
+       AND T2."ObjType"  = '17';
+
+    IF IFNULL(:ItmHSN, '') <> IFNULL(:InvHSN, '') THEN
+        error := 31035;
+        error_message := 'HSN Code mismatch for item ' || :SOItemCode || '. [DRAFT]';
+    END IF;
+
+END IF;
 
             -- Validation 31025: Customer and Item Type Matching
             SELECT CASE WHEN SOItemCode LIKE 'PC%' THEN 'PC' WHEN SOItemCode LIKE 'DI%' THEN 'SC' WHEN SOItemCode LIKE 'OF%' THEN 'OF' END INTO ItemCodeType FROM dummy;

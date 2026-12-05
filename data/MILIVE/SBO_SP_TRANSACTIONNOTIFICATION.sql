@@ -12865,57 +12865,6 @@ if DraftObj = 60 THEN
 END IF;
 END IF;
 
-----------------------Draft version of UNIT-II Goods Issue Warehouse Check (27021-27024)------------------
-IF object_type='112' AND (:transaction_type = 'A') THEN
-DECLARE MinGI Int;
-DECLARE MaxGI Int;
-DECLARE WhsGI Nvarchar(50);
-DECLARE ItemGI Nvarchar(50);
-DECLARE SeriesGI Nvarchar(50);
-DECLARE VNoGI Nvarchar(50);
-DECLARE CNoGI Nvarchar(50);
-DECLARE Branch Nvarchar(50);
-DECLARE JrnlMemo Nvarchar(50);
-(SELECT ODRF."ObjType" into DraftObj FROM ODRF WHERE ODRF."DocEntry"=:list_of_cols_val_tab_del );
-if DraftObj = 60 THEN
-	SELECT Min(T0."VisOrder") INTO MinGI from DRF1 T0 where T0."DocEntry" =:list_of_cols_val_tab_del;
-	SELECT Max(T0."VisOrder") INTO MaxGI from DRF1 T0 where T0."DocEntry" =:list_of_cols_val_tab_del;
-	SELECT "BPLName" INTO Branch FROM ODRF where ODRF."DocEntry" =:list_of_cols_val_tab_del and ODRF."ObjType"=60;
-	SELECT "JrnlMemo" INTO JrnlMemo FROM ODRF where ODRF."DocEntry" =:list_of_cols_val_tab_del and ODRF."ObjType"=60;
-
-	IF Branch = 'UNIT - II' AND JrnlMemo = 'Goods Issue' THEN
-
-	WHILE :MinGI<= :MaxGI DO
-		SELECT DRF1."WhsCode" into WhsGI FROM DRF1 WHERE DRF1."DocEntry" = :list_of_cols_val_tab_del and DRF1."VisOrder"=MinGI;
-		SELECT DRF1."ItemCode" into ItemGI FROM DRF1 WHERE DRF1."DocEntry" = :list_of_cols_val_tab_del and DRF1."VisOrder"=MinGI;
-		SELECT T0."SeriesName" into SeriesGI FROM NNM1 T0 INNER JOIN ODRF T1 ON T0."Series" = T1."Series" WHERE T1."DocEntry" = :list_of_cols_val_tab_del and T1."ObjType"=60;
-		SELECT ODRF."U_UNE_CHNO" into VNoGI FROM ODRF WHERE ODRF."DocEntry" = :list_of_cols_val_tab_del and ODRF."ObjType"=60;
-		SELECT ODRF."U_UNE_VehicleNo" into CNoGI FROM ODRF WHERE ODRF."DocEntry" = :list_of_cols_val_tab_del and ODRF."ObjType"=60;
-
-		IF ItemGI LIKE '%FG%' and ItemGI <> 'PCFG0263' and SeriesGI NOT LIKE 'BT%' THEN
-			IF WhsGI NOT LIKE '%FG%' and WhsGI NOT LIKE '%SSPL%' and WhsGI NOT LIKE '%PDI%' and WhsGI NOT LIKE '%ADVP%' and WhsGI NOT LIKE '%GJCM%' and WhsGI NOT LIKE '%DE%' and WhsGI NOT LIKE '%TRD%' THEN
-				error :=27021;
-				error_message := N'Please Enter Proper Warehouse..';
-			END IF;
-		END IF;
-		IF ItemGI LIKE '%RM%' and SeriesGI NOT LIKE 'BT%' and ItemGI <> 'DIRM0019' THEN
-			IF WhsGI NOT LIKE '%RAW%' and WhsGI NOT LIKE '%SSPL%' and WhsGI NOT LIKE '%PDI%' and WhsGI NOT LIKE '%ADVP%' and WhsGI NOT LIKE '%GJCM%' and WhsGI NOT LIKE '%AP%' and WhsGI NOT LIKE '%DE%' THEN
-				error :=27022;
-				error_message := N'Please Enter Proper Warehouse..';
-			END IF;
-		END IF;
-		IF SeriesGI LIKE  '%JW%' and  ItemGI <> 'PCRM0017' THEN
-			IF WhsGI NOT LIKE '%SSPL%' and WhsGI NOT LIKE '%PDI%' and WhsGI NOT LIKE '%ADVP%' and WhsGI NOT LIKE '%GJCM%' and WhsGI NOT LIKE '%AP%' and WhsGI NOT LIKE '%DE%' and WhsGI NOT LIKE '%RDI%' THEN
-				error :=27024;
-				error_message := N'Please Enter Proper Warehouse..JW';
-			END IF;
-		END IF;
-		MinGI := MinGI+1;
-	END WHILE;
-	END IF;
-END IF;
-END IF;
-
 ----------------------Draft version of UNIT-II Issue for Production Warehouse Check (27031-27034)------------------
 IF object_type='112' AND (:transaction_type = 'A') THEN
 DECLARE MinGI Int;
@@ -17288,7 +17237,7 @@ END IF;
 
 
 
-IF Object_type='112' and (:transaction_type ='A' OR :transaction_type = 'U') Then
+/*IF Object_type='112' and (:transaction_type ='A' OR :transaction_type = 'U') Then
 DECLARE MinSO int;
 DECLARE MaxSO int;
 DECLARE SOItemCode nvarchar(50);
@@ -17387,7 +17336,7 @@ if DraftObj = 13 THEN
 	END WHILE;
 END IF;
 END IF;
-
+*/
 
 ----------------- Alias name not match--------
 
@@ -22597,72 +22546,65 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 	END IF;
 END IF;
 
-----------------------------------------
-IF object_type = '13' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+IF :object_type = '13' AND (:transaction_type = 'A') THEN
     DECLARE MinIN INT;
     DECLARE MaxIN INT;
-    DECLARE LicenseQty INT;
-    DECLARE InvoiceQty INT;
-    DECLARE ToleranceQty DECIMAL(18,2);
-    DECLARE DiffQty DECIMAL(18,2);
+    DECLARE LicCnt INT;
+    DECLARE LicenseQty DECIMAL(19,6);
+    DECLARE InvoiceQty DECIMAL(19,6);
+    DECLARE ToleranceQty DECIMAL(19,6);
+    DECLARE DiffQty DECIMAL(19,6);
     DECLARE LicenseNo NVARCHAR(50);
 
-    -- Get the Min and Max VisOrder values from the INV1 table
-    SELECT MIN(T0."VisOrder") INTO MinIN
-    FROM INV1 T0
-    WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+    SELECT COALESCE(MIN("VisOrder"), 0), COALESCE(MAX("VisOrder"), -1)
+      INTO MinIN, MaxIN
+      FROM INV1
+     WHERE "DocEntry" = :list_of_cols_val_tab_del;
 
-    SELECT MAX(T0."VisOrder") INTO MaxIN
-    FROM INV1 T0
-    WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+    WHILE :MinIN <= :MaxIN AND :error = 0 DO
 
-    -- Loop through the invoice lines
-    WHILE MinIN <= MaxIN DO
-        -- Get the License Number for the current item
-        SELECT T0."U_LicenseNum" INTO LicenseNo
-        FROM INV1 T0
-        WHERE T0."DocEntry" = :list_of_cols_val_tab_del
-        AND T0."VisOrder" = MinIN;
+        -- aggregate => always 1 row, no 1299
+        SELECT MAX(TRIM("U_LicenseNum")) INTO LicenseNo
+          FROM INV1
+         WHERE "DocEntry" = :list_of_cols_val_tab_del
+           AND "VisOrder" = :MinIN;
 
-        -- ✅ Only perform validation if License Number is not blank or NULL
-        IF LicenseNo IS NOT NULL AND LicenseNo <> '' THEN
+        IF :LicenseNo IS NOT NULL AND :LicenseNo <> '' THEN
 
-            -- Get the License Quantity for the current License Number
-            SELECT COALESCE(CAST(T1."U_LicQty" AS INT), 0) INTO LicenseQty
-            FROM "@EXPORTCHILD" T1
-            INNER JOIN "@LICENSEMANAGER" T2 ON T1."Code" = T2."Code"
-            INNER JOIN INV1 T3 ON T2."U_LCNumber" = T3."U_LicenseNum"
-            WHERE T1."U_LicQty" IS NOT NULL
-            AND T2."U_LCNumber" = LicenseNo
-            AND T3."DocEntry" = :list_of_cols_val_tab_del
-            AND T3."VisOrder" = MinIN;
+            -- License qty (aggregate => no 1299 / 1300)
+            SELECT COUNT(*), COALESCE(MAX(CAST(T1."U_LicQty" AS DECIMAL(19,6))), 0)
+              INTO LicCnt, LicenseQty
+              FROM "@EXPORTCHILD" T1
+             INNER JOIN "@LICENSEMANAGER" T2 ON T1."Code" = T2."Code"
+             WHERE T1."U_LicQty" IS NOT NULL
+               AND TRIM(T2."U_LCNumber") = :LicenseNo;
 
-            -- Get the Invoice Quantity for the current License Number
-            SELECT COALESCE(SUM(T2."Quantity"), 0) INTO InvoiceQty
-            FROM INV1 T2
-            INNER JOIN OINV T3 ON T2."DocEntry" = T3."DocEntry"
-            WHERE T2."U_LicenseNum" = LicenseNo
-            AND T3."CANCELED" = 'N';
+            IF :LicCnt = 0 THEN
+                error := 1236;
+                error_message := N'License No. ' || :LicenseNo || N' not found in License Manager (or Lic Qty blank). Row No. '
+                                 || TO_NVARCHAR(:MinIN + 1);
+            ELSE
+                SELECT COALESCE(SUM(T2."Quantity"), 0) INTO InvoiceQty
+                  FROM INV1 T2
+                 INNER JOIN OINV T3 ON T2."DocEntry" = T3."DocEntry"
+                 WHERE TRIM(T2."U_LicenseNum") = :LicenseNo
+                   AND T3."CANCELED" = 'N';
 
-            -- Calculate the Tolerance (5% of License Quantity)
-            ToleranceQty := LicenseQty * 1.05;
+                ToleranceQty := :LicenseQty * 1.05;
+                DiffQty      := :InvoiceQty - :ToleranceQty;
 
-            -- Calculate the difference between Invoice Quantity and Allowed Quantity (Tolerance)
-            DiffQty := InvoiceQty - ToleranceQty;
-
-            -- If the Invoice Quantity exceeds the License Quantity by more than 5%, trigger an error
-            IF DiffQty > 0 THEN
-                error := 1237;
-                error_message := N'Tolerance exceeded: Invoice Quantity exceeds License Quantity by '
-                                 || TO_NVARCHAR(DiffQty) || ' items. Allowed Quantity: '
-                                 || TO_NVARCHAR(ToleranceQty) || '. Invoice Quantity: '
-                                 || TO_NVARCHAR(InvoiceQty)||'Row No.'||MinIN+1||' License No. '||LicenseNo;
+                IF :DiffQty > 0 THEN
+                    error := 1237;
+                    error_message := N'Tolerance exceeded by ' || TO_NVARCHAR(:DiffQty)
+                                  || N'. Allowed Qty: ' || TO_NVARCHAR(:ToleranceQty)
+                                  || N'. Invoice Qty: ' || TO_NVARCHAR(:InvoiceQty)
+                                  || N'. Row No. ' || TO_NVARCHAR(:MinIN + 1)
+                                  || N'. License No. ' || :LicenseNo;
+                END IF;
             END IF;
+        END IF;
 
-        END IF;  -- End LicenseNo IS NOT NULL condition
-
-        -- Increment the VisOrder to check the next line
-        MinIN := MinIN + 1;
+        MinIN := :MinIN + 1;
     END WHILE;
 END IF;
 
