@@ -6800,7 +6800,7 @@ Declare BaseType nvarchar(50);
          End If;
 End If;
 
-/*IF object_type = '18' and (:transaction_type = 'A' or :transaction_type = 'U') THEN
+IF object_type = '18' and (:transaction_type = 'A' or :transaction_type = 'U') THEN
 	Declare BASEDOCNO int;
 	Declare ITEMCODE  varchar(50);
 	Declare BSITEMCODE  varchar(50);
@@ -6833,7 +6833,7 @@ End If;
 				 MINN = MINN + 1;
 			END WHILE;
 	END IF;
-END IF;*/
+END IF;
 
 IF object_type = '18' and (:transaction_type = 'A' ) THEN
 	Declare BASEDOCTYPE  varchar(50);
