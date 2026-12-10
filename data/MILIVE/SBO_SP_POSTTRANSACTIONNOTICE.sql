@@ -1058,7 +1058,7 @@ and (T1."SeriesName" like 'DM%' OR T1."SeriesName" like 'EX%' OR T1."SeriesName"
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OINV T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'ramesh@matangiindustries.com,pclead@matangiindustries.com';
+		MailID:= 'ramesh@matangiindustries.com,devarsh@matangiindustries.com';
 		Mobile := '';
 		EmailCC := '';
 		EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
@@ -1239,8 +1239,8 @@ Inner Join OITM T2 on T1."ItemCode"=T2."ItemCode"
 where T0."CANCELED"='N' and (T1."ItemCode" like 'PC%' OR T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') AND T1."BaseType"<>'1470000113'
 and T0."DocEntry"=:list_of_cols_val_tab_del;
 
-Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'pclead@matangiindustries.com'
-				   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'pclead@matangiindustries.com'
+Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'devarsh@matangiindustries.com'
+				   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'devarsh@matangiindustries.com'
 			  		   END
 					  ) INTO MailID
 FROM POR1 T1 WHERE T1."DocEntry"=:list_of_cols_val_tab_del;
@@ -1275,8 +1275,8 @@ If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
 
-		Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'pclead@matangiindustries.com'
-						   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'pclead@matangiindustries.com'
+		Select DISTINCT (CASE WHEN T1."ItemCode" like 'PC%' then 'devarsh@matangiindustries.com'
+						   			WHEN (T1."ItemCode" like 'DI%' OR T1."ItemCode" like 'OF%') then 'devarsh@matangiindustries.com'
 					  		   END
 							  ) INTO MailID
 		FROM POR1 T1 WHERE T1."DocEntry"=DocEntry;
@@ -1306,7 +1306,7 @@ where T0."CANCELED"='N' and T1."BaseType"='1470000113' and T2."ItmsGrpCod" in ('
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'sap2@matangiindustries.com';
+		MailID:= 'devarsh@matangiindustries.com';
 		Mobile := '';
 		EmailCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
 		EmailBCC := '';
@@ -1330,7 +1330,7 @@ IF (:object_type = '20' AND (:transaction_type = 'A' or :transaction_type = 'U')
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPDN T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
 
-		MailID = 'pclead@matangiindustries.com';
+		MailID = 'devarsh@matangiindustries.com';
 		Mobile := '';
 		EmailCC := '';
 		EmailBCC := 'sap2@matangiindustries.com';
@@ -1433,7 +1433,7 @@ where T0."CANCELED"='N'  and (T0."CardCode" like 'CPE%' or T0."CardCode" like 'C
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM ORDR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'pclead@matangiindustries.com';
+		MailID:= 'devarsh@matangiindustries.com';
 		Mobile := '';
 		EmailCC := '';
 		EmailBCC := '';

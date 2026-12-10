@@ -5122,7 +5122,7 @@ End If;
 -- FORM Name   : Delivery
 -- Added Date  :
 -- Note        : This SP will restrict user to create Delivery after 6:15 PM.
-IF object_type = '15' AND (:transaction_type ='A' ) THEN
+/*IF object_type = '15' AND (:transaction_type ='A' ) THEN
 DECLARE tim varchar(50);
 DECLARE Series varchar(50);
 	(select "CreateTS" into tim from ODLN WHERE "DocEntry" = list_of_cols_val_tab_del);
@@ -5144,7 +5144,7 @@ DECLARE Series varchar(50);
 			error :=73;
 			error_message := N'Not allowed to enter after 6:15 PM..';
 		END IF;
-END IF;
+END IF;*/
 
 -------------------------------------------------
 IF object_type = '15' AND (:transaction_type = 'A') THEN
@@ -26217,6 +26217,61 @@ IF :object_type = '112' AND :transaction_type IN ('A', 'U') AND :error = 0 THEN
         END IF;
     END IF;
 
+END IF;
+
+
+---------------------------------------------------------------------------------------------------------------
+-- Rate (Price), Ex-Work / FOB / Freight Price (per kg) must equal the Sales Order line.
+
+IF :object_type IN ('15', '203', '13', '112') AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+    DECLARE SODiffLineNo    INT := -1;
+    DECLARE SODiffFieldName NVARCHAR(100) := '';
+
+    SOLinkedDocLines =
+        SELECT T1."VisOrder", T1."BaseType", T1."BaseEntry", T1."BaseLine", T1."Price",
+               T1."U_Ex_work_pkg", T1."U_FOB_pkg", T1."U_Freight_pkg"
+        FROM DLN1 T1 INNER JOIN ODLN T0 ON T0."DocEntry" = T1."DocEntry"
+        WHERE :object_type = '15' AND T1."DocEntry" = :list_of_cols_val_tab_del AND T0."CANCELED" = 'N'
+        UNION ALL
+        SELECT T1."VisOrder", T1."BaseType", T1."BaseEntry", T1."BaseLine", T1."Price",
+               T1."U_Ex_work_pkg", T1."U_FOB_pkg", T1."U_Freight_pkg"
+        FROM DPI1 T1 INNER JOIN ODPI T0 ON T0."DocEntry" = T1."DocEntry"
+        WHERE :object_type = '203' AND T1."DocEntry" = :list_of_cols_val_tab_del AND T0."CANCELED" = 'N'
+        UNION ALL
+        SELECT T1."VisOrder", T1."BaseType", T1."BaseEntry", T1."BaseLine", T1."Price",
+               T1."U_Ex_work_pkg", T1."U_FOB_pkg", T1."U_Freight_pkg"
+        FROM INV1 T1 INNER JOIN OINV T0 ON T0."DocEntry" = T1."DocEntry"
+        WHERE :object_type = '13' AND T1."DocEntry" = :list_of_cols_val_tab_del AND T0."CANCELED" = 'N'
+        UNION ALL
+        SELECT T1."VisOrder", T1."BaseType", T1."BaseEntry", T1."BaseLine", T1."Price",
+               T1."U_Ex_work_pkg", T1."U_FOB_pkg", T1."U_Freight_pkg"
+        FROM DRF1 T1 INNER JOIN ODRF T0 ON T0."DocEntry" = T1."DocEntry"
+        WHERE :object_type = '112' AND T1."DocEntry" = :list_of_cols_val_tab_del
+          AND T0."ObjType" IN ('15', '203', '13');
+
+    SOPriceDiffLines =
+        SELECT T1."VisOrder",
+               CASE WHEN T1."Price" <> T3."Price" THEN 'Rate'
+                    WHEN IFNULL(T1."U_Ex_work_pkg", 0) <> IFNULL(T3."U_Ex_work_pkg", 0) THEN 'Ex-Work Price (per kg)'
+                    WHEN IFNULL(T1."U_FOB_pkg", 0)     <> IFNULL(T3."U_FOB_pkg", 0)     THEN 'FOB Price (per kg)'
+                    ELSE 'Freight Price (per kg)' END AS "FieldName"
+        FROM :SOLinkedDocLines T1
+        LEFT JOIN DLN1 T2 ON T1."BaseType" = 15 AND T2."DocEntry" = T1."BaseEntry"
+                         AND T2."LineNum" = T1."BaseLine" AND T2."BaseType" = 17
+        INNER JOIN RDR1 T3 ON T3."DocEntry" = CASE WHEN T1."BaseType" = 17 THEN T1."BaseEntry" ELSE T2."BaseEntry" END
+                          AND T3."LineNum"  = CASE WHEN T1."BaseType" = 17 THEN T1."BaseLine"  ELSE T2."BaseLine"  END
+        WHERE T1."Price" <> T3."Price"
+           OR IFNULL(T1."U_Ex_work_pkg", 0) <> IFNULL(T3."U_Ex_work_pkg", 0)
+           OR IFNULL(T1."U_FOB_pkg", 0)     <> IFNULL(T3."U_FOB_pkg", 0)
+           OR IFNULL(T1."U_Freight_pkg", 0) <> IFNULL(T3."U_Freight_pkg", 0);
+
+    SELECT IFNULL(MIN("VisOrder"), -1) INTO SODiffLineNo FROM :SOPriceDiffLines;
+
+    IF :SODiffLineNo >= 0 THEN
+        SELECT MIN("FieldName") INTO SODiffFieldName FROM :SOPriceDiffLines WHERE "VisOrder" = :SODiffLineNo;
+        error := 61001;
+        error_message := :SODiffFieldName || ' must be same as Sales Order. Line - ' || TO_NVARCHAR(:SODiffLineNo + 1);
+    END IF;
 END IF;
 
 -- Select the return values-

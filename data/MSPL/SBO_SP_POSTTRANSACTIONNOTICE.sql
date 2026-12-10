@@ -56,7 +56,7 @@ IF (:object_type = '17' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 
 select count(*) into Temp from ORDR T0
 where T0."CANCELED"='N'
-and (T0."CardCode" like 'CSE%' or T0."CardCode" like 'COE%' or T0."CardCode" like 'CIE%'  or T0."CardCode" like 'CID%' or T0."CardCode" like 'COD%' or T0."CardCode" like 'CSD%')
+and (T0."CardCode" like 'CSE%' or T0."CardCode" like 'COE%' or T0."CardCode" like 'CIE%'  or T0."CardCode" like 'CID%' or T0."CardCode" like 'COD%' or T0."CardCode" like 'CSD%' or T0."CardCode" like 'CPD%' or T0."CardCode" like 'CPE%')
 and T0."DocEntry"=:list_of_cols_val_tab_del;
 
 If :Temp > 0 then
@@ -515,7 +515,7 @@ IF (:object_type = '22' AND (:transaction_type = 'A')) THEN
 select count(*) into Temp from OPOR T0
 Inner Join POR1 T1 on T0."DocEntry"=T1."DocEntry"
 Inner Join OITM T2 on T1."ItemCode"=T2."ItemCode"
-where T0."CANCELED"='N' and (T1."ItemCode" like 'SC%' OR T1."ItemCode" like 'OF%') AND T1."BaseType"<>'1470000113'
+where T0."CANCELED"='N' and (T1."ItemCode" like 'SC%' OR T1."ItemCode" like 'OF%' OR T1."ItemCode" like 'PC%') AND T1."BaseType"<>'1470000113'
 and T0."DocEntry"=:list_of_cols_val_tab_del;
 
 
@@ -542,7 +542,7 @@ IF (:object_type = '22' AND (:transaction_type IN ('A','U'))) THEN
 select count(*) into Temp from OPOR T0
 Inner Join POR1 T1 on T0."DocEntry"=T1."DocEntry"
 Inner Join OITM T2 on T1."ItemCode"=T2."ItemCode"
-where T0."CANCELED"='N' and (T1."ItemCode" like 'SC%' OR T1."ItemCode" like 'OF%') AND T1."BaseType"='1470000113'
+where T0."CANCELED"='N' and (T1."ItemCode" like 'SC%' OR T1."ItemCode" like 'OF%' OR T1."ItemCode" like 'PC%') AND T1."BaseType"='1470000113'
 and T0."DocEntry"=:list_of_cols_val_tab_del;
 
 
@@ -575,7 +575,7 @@ where T0."CANCELED"='N' and T1."BaseType"='1470000113' and T2."ItmsGrpCod" in ('
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'sap2@matangiindustries.com';
+		MailID:= 'devarsh@minalspecialities.com';
 		Mobile := '';
 		EmailCC := '';
 		EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
@@ -593,7 +593,7 @@ End If;
 IF (:object_type = '1470000113' AND (:transaction_type = 'A')) THEN
 
 	select count(T0."DocEntry") INTO Temp from OPRQ T0 JOIN PRQ1 T1 ON T0."DocEntry" = T1."DocEntry"
-	WHERE (T1."ItemCode" LIKE 'OFRM%' or T1."ItemCode" LIKE 'SCRM%') and T0."DocEntry"=:list_of_cols_val_tab_del;
+	WHERE (T1."ItemCode" LIKE 'OFRM%' or T1."ItemCode" LIKE 'SCRM%' or T1."ItemCode" LIKE 'PCRM%') and T0."DocEntry"=:list_of_cols_val_tab_del;
 
 	If :Temp > 0 then
 
@@ -615,7 +615,7 @@ End If;
 IF (:object_type = '20' AND (:transaction_type = 'A')) THEN
 
 	select count(T0."DocEntry") INTO Temp from OPDN T0 JOIN PDN1 T1 ON T0."DocEntry" = T1."DocEntry"
-	WHERE (T1."ItemCode" LIKE 'OFRM%' or T1."ItemCode" LIKE 'SCRM%') and T0."DocEntry"=:list_of_cols_val_tab_del;
+	WHERE (T1."ItemCode" LIKE 'OFRM%' or T1."ItemCode" LIKE 'SCRM%' or T1."ItemCode" LIKE 'PCRM%') and T0."DocEntry"=:list_of_cols_val_tab_del;
 
 	If :Temp > 0 then
 
