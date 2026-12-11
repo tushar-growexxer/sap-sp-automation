@@ -19133,6 +19133,7 @@ Declare Srss Nvarchar(150);
 Declare Whss Nvarchar(150);
 DECLARE MinGI int;
 DECLARE MaxGI int;
+DECLARE DrfBaseType int;
 (SELECT ODRF."ObjType" into DraftObj FROM ODRF WHERE ODRF."DocEntry"=:list_of_cols_val_tab_del );
 if DraftObj = 60
 THEN
@@ -19144,6 +19145,12 @@ THEN
 		WHILE MinGI <= MaxGI
 		DO
 			SELECT "WhsCode" Into Whss FROM DRF1 T1 where T1."DocEntry" = :list_of_cols_val_tab_del  AND T1."VisOrder"=MinGI;
+
+			SELECT "BaseType" Into DrfBaseType FROM DRF1 T1 where T1."DocEntry" = :list_of_cols_val_tab_del AND T1."VisOrder"=MinGI;
+			IF DrfBaseType = 202 AND Whss LIKE '%TRD%' THEN
+				error := -1118;
+				error_message := N'Issue warehouse cannot be a TRD warehouse.';
+			END IF;
 
 			IF Whss LIKE '%BT%' THEN
 				IF Srss NOT LIKE '%BT%' then
@@ -21651,11 +21658,18 @@ DECLARE IssueItemCode nvarchar(50);
 DECLARE IssueWhsCode nvarchar(50);
 DECLARE MinIn int;
 DECLARE MaxIn int;
+DECLARE IssueBaseType int;
 
 	 SELECT Min(T0."VisOrder"),Max(T0."VisOrder") INTO MinIn,MaxIn from IGE1 T0 where T0."DocEntry" =:list_of_cols_val_tab_del;
 	 WHILE :MinIn <= :MaxIn DO
 	(SELECT T0."ItemCode" into IssueItemCode FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 	(SELECT T0."WhsCode" into IssueWhsCode FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
+
+	(SELECT T0."BaseType" into IssueBaseType FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
+		IF IssueBaseType = 202 AND IssueWhsCode LIKE '%TRD%' THEN
+			error := -1118;
+			error_message := N'Issue warehouse cannot be a TRD warehouse.';
+		END IF;
 
 	  	IF (IssueItemCode = 'OFRM0001' and IssueWhsCode not in ('JW-OF', 'RKSL')) then
 				error := -1201;
@@ -21715,6 +21729,11 @@ DECLARE MaxIn int;
 	 WHILE :MinIn <= :MaxIn DO
 	(SELECT T0."ItemCode" into ProdItemCode FROM WOR1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 	(SELECT T0."wareHouse" into ProdWhsCode FROM WOR1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
+
+		IF ProdWhsCode LIKE '%TRD%' THEN
+			error := -1122;
+			error_message := N'Issue warehouse cannot be a TRD warehouse.';
+		END IF;
 
 	  	IF (ProdItemCode = 'OFRM0001' and ProdWhsCode not in ('JW-OF', 'RKSL')) then
 				error := -1207;

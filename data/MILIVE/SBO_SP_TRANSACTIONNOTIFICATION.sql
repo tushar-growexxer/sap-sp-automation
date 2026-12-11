@@ -12530,6 +12530,7 @@ DECLARE ProdType Nvarchar(5);
 DECLARE ISFA nvarchar(2);
 DECLARE FRWHS NVARCHAR(10);
 DECLARE OcrCode nvarchar(50);
+DECLARE DrfBaseType int;
 
 (SELECT ODRF."ObjType" into DraftObj FROM ODRF WHERE ODRF."DocEntry"=:list_of_cols_val_tab_del );
 
@@ -12671,7 +12672,12 @@ IF DraftObj = 60 THEN
 
 	WHILE :MinGI<= :MaxGI DO
 
-		(SELECT T0."ItemCode",T0."WhsCode" into IssueItemCode,IssueWhsCode FROM DRF1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinGI);
+		(SELECT T0."ItemCode",T0."WhsCode", T0."BaseType" into IssueItemCode,IssueWhsCode,DrfBaseType FROM DRF1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinGI);
+
+		IF DrfBaseType = 202 AND IssueWhsCode LIKE '%TRD%' THEN
+			error := -1118;
+			error_message := N'Issue warehouse cannot be a TRD warehouse.';
+		END IF;
 
 		IF IssueItemCode LIKE 'OFRM%' THEN
 			SELECT T1."Type" into ProdType
@@ -21151,6 +21157,11 @@ DECLARE BaseTypee int;
 	(SELECT T0."ItemCode" into IssueItemCode FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 	(SELECT T0."WhsCode" into IssueWhsCode FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 
+	IF IssueWhsCode LIKE '%TRD%' THEN
+		error := -1118;
+		error_message := N'Issue warehouse cannot be a TRD warehouse.';
+	END IF;
+
 	IF ProdType = 'S' then
 	  	IF (IssueItemCode like 'OFRM%' and IssueWhsCode not in ('OF-RAW')) then
 				error := -1116;
@@ -21207,6 +21218,11 @@ DECLARE MaxIn int;
 	 WHILE :MinIn <= :MaxIn DO
 	(SELECT T0."ItemCode" into ProdItemCode FROM WOR1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 	(SELECT T0."wareHouse" into ProdWhsCode FROM WOR1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
+
+		IF ProdWhsCode LIKE '%TRD%' THEN
+			error := -1122;
+			error_message := N'Issue warehouse cannot be a TRD warehouse.';
+		END IF;
 
 	  	IF (ProdItemCode like 'OF%' and ProdWhsCode <> 'OF-RAW' and ProdItemCode like 'PCPM%') then
 				error := -1120;
