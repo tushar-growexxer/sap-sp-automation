@@ -22562,6 +22562,7 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 	END IF;
 END IF;
 
+
 IF :object_type = '13' AND (:transaction_type = 'A') THEN
     DECLARE MinIN INT;
     DECLARE MaxIN INT;
