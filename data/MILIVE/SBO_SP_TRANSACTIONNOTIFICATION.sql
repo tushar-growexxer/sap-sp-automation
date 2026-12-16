@@ -21157,10 +21157,10 @@ DECLARE BaseTypee int;
 	(SELECT T0."ItemCode" into IssueItemCode FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 	(SELECT T0."WhsCode" into IssueWhsCode FROM IGE1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 
-	IF IssueWhsCode LIKE '%TRD%' THEN
+	/*IF IssueWhsCode LIKE '%TRD%' THEN
 		error := -1118;
 		error_message := N'Issue warehouse cannot be a TRD warehouse.';
-	END IF;
+	END IF;	*/
 
 	IF ProdType = 'S' then
 	  	IF (IssueItemCode like 'OFRM%' and IssueWhsCode not in ('OF-RAW')) then
@@ -21219,10 +21219,10 @@ DECLARE MaxIn int;
 	(SELECT T0."ItemCode" into ProdItemCode FROM WOR1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 	(SELECT T0."wareHouse" into ProdWhsCode FROM WOR1 T0 WHERE T0."DocEntry"= :list_of_cols_val_tab_del and T0."VisOrder" = MinIn);
 
-		IF ProdWhsCode LIKE '%TRD%' THEN
+		/*IF ProdWhsCode LIKE '%TRD%'  THEN
 			error := -1122;
 			error_message := N'Issue warehouse cannot be a TRD warehouse.';
-		END IF;
+		END IF;*/
 
 	  	IF (ProdItemCode like 'OF%' and ProdWhsCode <> 'OF-RAW' and ProdItemCode like 'PCPM%') then
 				error := -1120;
@@ -22561,7 +22561,6 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 		END IF;
 	END IF;
 END IF;
-
 
 IF :object_type = '13' AND (:transaction_type = 'A') THEN
     DECLARE MinIN INT;

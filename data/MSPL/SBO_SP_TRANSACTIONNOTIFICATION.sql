@@ -6803,9 +6803,11 @@ End If;
 IF object_type = '18' and (:transaction_type = 'A' or :transaction_type = 'U') THEN
 	Declare BASEDOCNO int;
 	Declare ITEMCODE  varchar(50);
-	Declare BSITEMCODE  varchar(50);
 	Declare BASETYPE  varchar(50);
+	Declare FISCALYR  varchar(50);
+	Declare FYSTART   date;
 	Declare Countt int;
+	Declare BYPASS int;
 	DECLARE MINN int;
 	DECLARE MAXX int;
 	Declare APSeries  varchar(50);
@@ -6818,18 +6820,46 @@ IF object_type = '18' and (:transaction_type = 'A' or :transaction_type = 'U') T
 
 	IF APSeries NOT LIKE 'CL%' then
 			WHILE MINN<=MAXX DO
-					Select T0."U_BASEDOCNO" into BASEDOCNO from PCH1 T0 INNER JOIN OPCH T1 ON T0."DocEntry" = T1."DocEntry" WHERE T0."DocEntry" = :list_of_cols_val_tab_del and T0."VisOrder" = MINN ;
-					Select T0."U_BASETYPE" into BASETYPE from PCH1 T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del and T0."VisOrder" = MINN;
-					Select T0."U_UNE_ITCD" into BSITEMCODE from PCH1 T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del and T0."VisOrder" = MINN;
-					Select T0."ItemCode" into ITEMCODE from PCH1 T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del and T0."VisOrder" = MINN;
-					Select Count(T0."ItemCode") into Countt from PCH1 T0 INNER JOIN OPCH T1 ON T0."DocEntry" = T1."DocEntry" WHERE T0."U_BASEDOCNO" = BASEDOCNO
-					and T0."ItemCode" = ITEMCODE and T1."CardCode" = APCC and T0."U_BASETYPE" =BASETYPE and T1."CANCELED" = 'N' and T1."DocDate">='20260401';
-					IF BASEDOCNO IS NOT NULL THEN
-						IF (Countt > 1) THEN
-							 error:=1301;
-							 error_message :='Not Allowed to select same base doc no of same item. ' || ITEMCODE;
+					Select T0."U_BASEDOCNO", T0."U_BASETYPE", T0."ItemCode", T0."U_FiscalYear"
+					  into BASEDOCNO, BASETYPE, ITEMCODE, FISCALYR
+					  from PCH1 T0
+					 WHERE T0."DocEntry" = :list_of_cols_val_tab_del and T0."VisOrder" = MINN;
+
+					-- Check whether the BASE DOCUMENT contains an excluded item code
+					BYPASS := 0;
+					IF :BASEDOCNO IS NOT NULL AND :FISCALYR IS NOT NULL THEN
+
+						-- FY2627 -> 2026-04-01
+						FYSTART := TO_DATE('20' || SUBSTRING(:FISCALYR, 3, 2) || '-04-01', 'YYYY-MM-DD');
+
+						IF :BASETYPE = '18' OR UPPER(:BASETYPE) LIKE '%AP%INV%' THEN   -- Base = AP Invoice
+							Select COUNT(*) into BYPASS
+							  from OPCH B0
+							 INNER JOIN PCH1 B1 ON B0."DocEntry" = B1."DocEntry"
+							 WHERE B0."DocNum"  = :BASEDOCNO
+							   and B0."DocDate" >= :FYSTART
+							   and B0."DocDate" <  ADD_YEARS(:FYSTART, 1)
+							   and B0."CANCELED" = 'N'
+							   and B0."DocEntry" <> :list_of_cols_val_tab_del
+							   and B1."ItemCode" IN ('OFRM0001');
 						END IF;
 					END IF;
+
+					-- Run validation only if base document item is NOT excluded
+					IF :BYPASS = 0 THEN
+
+						Select Count(T0."ItemCode") into Countt from PCH1 T0 INNER JOIN OPCH T1 ON T0."DocEntry" = T1."DocEntry" WHERE T0."U_BASEDOCNO" = BASEDOCNO
+						and T0."ItemCode" = ITEMCODE and T1."CardCode" = APCC and T0."U_BASETYPE" =BASETYPE and T1."CANCELED" = 'N' and T1."DocDate">='20260401';
+
+						IF BASEDOCNO IS NOT NULL THEN
+							IF (Countt > 1) THEN
+								 error:=1301;
+								 error_message :='Not Allowed to select same base doc no of same item. ' || ITEMCODE;
+							END IF;
+						END IF;
+
+					END IF;
+
 				 MINN = MINN + 1;
 			END WHILE;
 	END IF;
@@ -26047,7 +26077,7 @@ Declare ToWhs nvarchar(25);
 		END IF;
 END IF;
 ----------Direct Goods Receipt Lock Except 1BT and manager------------------
-/*IF object_type = '59' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+IF object_type = '59' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
 DECLARE Srs Nvarchar(150);
 DECLARE UsrCod Nvarchar(50);
 DECLARE ICode Nvarchar(150);
@@ -26064,7 +26094,7 @@ DECLARE LineNo int;
 			error_message := N'Direct Goods Receipt is not allowed for ' || ICode || ' at line ' || LineNo+1 || '. Please use a Base Document, or contact SAP team.';
 		END IF;
 	END IF;
-END IF;*/
+END IF;
 -- ==========================================================================
 -- Standard GRN Validation (Bypasses Tanker Load)
 -- Object Type 20 = Goods Receipt PO (GRN)
@@ -26207,13 +26237,14 @@ IF :object_type = '112' AND :transaction_type IN ('A', 'U') AND :error = 0 THEN
                  AND B."U_FiscalYear" = R."U_FiscalYear"
                  AND CAST(B."U_BASEDOCNO" AS NVARCHAR(20)) = CAST(R."U_BASEDOCNO" AS NVARCHAR(20))
                  AND B."U_PARTYNAME"  = R."U_PARTYNAME")
-            + /* Booked in open A/P Invoice drafts (including this draft) */
+            + /* Drafts in approval (pending / approved, not posted) + current draft */
               (SELECT IFNULL(SUM(F."U_UNE_VLQT"), 0)
                FROM ODRF E
                INNER JOIN DRF1 F ON E."DocEntry" = F."DocEntry"
                WHERE E."ObjType"   = '18'
                  AND E."DocStatus" = 'O'
-                 AND IFNULL(E."WddStatus", '-') <> 'N'
+                 AND ( IFNULL(E."WddStatus", '-') IN ('W', 'Y')
+                       OR E."DocEntry" = :list_of_cols_val_tab_del )
                  AND F."U_BASETYPE"   = R."U_BASETYPE"
                  AND F."U_FiscalYear" = R."U_FiscalYear"
                  AND CAST(F."U_BASEDOCNO" AS NVARCHAR(20)) = CAST(R."U_BASEDOCNO" AS NVARCHAR(20))
