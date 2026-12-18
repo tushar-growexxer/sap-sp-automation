@@ -232,7 +232,7 @@ IF :object_type = '2' AND (:transaction_type = 'A' OR :transaction_type = 'U') T
     -- ─────────────────────────────────────────────────────────────
     -- DUPLICATE GST CHECK — Customer
     -- ─────────────────────────────────────────────────────────────
-   IF CardType = 'C' THEN
+   /*IF CardType = 'C' THEN
         IF EXISTS (
             SELECT 1 FROM CRD1 T0
             INNER JOIN CRD1 T1 ON T0."GSTRegnNo" = T1."GSTRegnNo"
@@ -251,7 +251,7 @@ IF :object_type = '2' AND (:transaction_type = 'A' OR :transaction_type = 'U') T
             error := -20023;
             error_message := N'Duplicate GST Number found within the same Active Customer Division (CPD/CID/COD).';
         END IF;
-    END IF;
+    END IF;*/
     -- ─────────────────────────────────────────────────────────────
     -- ACCOUNTS PAYABLE ACCOUNT VALIDATION
     -- ─────────────────────────────────────────────────────────────
@@ -26323,6 +26323,74 @@ IF :object_type IN ('15', '203', '13', '112') AND (:transaction_type = 'A' OR :t
         error_message := :SODiffFieldName || ' must be same as Sales Order. Line - ' || TO_NVARCHAR(:SODiffLineNo + 1);
     END IF;
 END IF;
+
+
+-------------------------- AR Inv GL Acct -----------------------------------
+
+-- ─────────────────────────────────────────────────────────────────────
+-- REVENUE ACCOUNT vs CUSTOMER TYPE  (A/R Invoice = 13 only)
+--   Company : MSPL - put this in MSPL's SBO_SP_TransactionNotification
+--   Export customer   (BP Group 103, 102) cannot use 40101101 Domestic Sales Revenue
+--   Domestic customer (BP Group 100) cannot use 40101110 Export Sales Revenue
+--   All other accounts are not touched.
+-- ─────────────────────────────────────────────────────────────────────
+IF :object_type = '13' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+    DECLARE v_RevCustGroup INT;
+    DECLARE v_RevBadAcct   NVARCHAR(15);
+
+    SELECT MIN(X."GroupCode"), MIN(X."AcctCode")
+    INTO v_RevCustGroup, v_RevBadAcct
+    FROM (
+        SELECT C."GroupCode", L."AcctCode"
+        FROM OINV H
+        INNER JOIN INV1 L ON L."DocEntry" = H."DocEntry"
+        INNER JOIN OCRD C ON C."CardCode" = H."CardCode"
+        WHERE H."DocEntry" = :list_of_cols_val_tab_del
+    ) X
+    WHERE (X."GroupCode" IN (102,103) AND X."AcctCode" = '40101101')
+       OR (X."GroupCode" = 100 AND X."AcctCode" = '40101110');
+
+    IF :v_RevCustGroup IN (102,103) THEN
+        error := -20030;
+        error_message := N'Export customer: use Export Sales account 40101110, not Domestic account '
+                         || :v_RevBadAcct || N'.';
+    ELSEIF :v_RevCustGroup = 100 THEN
+        error := -20031;
+        error_message := N'Domestic customer: use Domestic Sales account 40101101, not Export account '
+                         || :v_RevBadAcct || N'.';
+    END IF;
+END IF;
+------------------------ END REVENUE ACCOUNT VALIDATION -------------------------------
+
+-- ─────────────────────────────────────────────────────────────────────
+-- SAME CHECK FOR A/R INVOICE DRAFTS  (Draft = 112, ODRF."ObjType" = 13)
+-- ─────────────────────────────────────────────────────────────────────
+IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+    DECLARE v_DrfRevCustGroup INT;
+    DECLARE v_DrfRevBadAcct   NVARCHAR(15);
+
+    SELECT MIN(C."GroupCode"), MIN(L."AcctCode")
+    INTO v_DrfRevCustGroup, v_DrfRevBadAcct
+    FROM ODRF H
+    INNER JOIN DRF1 L ON L."DocEntry" = H."DocEntry"
+    INNER JOIN OCRD C ON C."CardCode" = H."CardCode"
+    WHERE H."DocEntry" = :list_of_cols_val_tab_del
+      AND H."ObjType"  = '13'
+      AND ( (C."GroupCode" IN (102,103) AND L."AcctCode" = '40101101')
+         OR (C."GroupCode" = 100 AND L."AcctCode" = '40101110') );
+
+    IF :v_DrfRevCustGroup IN (102,103) THEN
+        error := -20030;
+        error_message := N'Export customer: use Export Sales account 40101110, not Domestic account '
+                         || :v_DrfRevBadAcct || N'.';
+    ELSEIF :v_DrfRevCustGroup = 100 THEN
+        error := -20031;
+        error_message := N'Domestic customer: use Domestic Sales account 40101101, not Export account '
+                         || :v_DrfRevBadAcct || N'.';
+    END IF;
+END IF;
+------------------------ END REVENUE ACCOUNT VALIDATION (DRAFT) -------------------------------
+
 
 -- Select the return values-
 select :error, :error_message FROM dummy;

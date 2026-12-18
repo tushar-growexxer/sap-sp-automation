@@ -1217,7 +1217,7 @@ IF (:object_type = '1470000113' AND (:transaction_type IN ('A'))) THEN
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPRQ T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
 
-		MailID = 'app.test@matangiindustries.com';
+		MailID = 'mira@matangiindustries.com';
 		Mobile := '';
 		EmailCC := '';
 		EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com,sap1@matangiindustries.com';

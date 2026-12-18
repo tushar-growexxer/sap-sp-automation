@@ -800,6 +800,34 @@ FROM POR1 T1 WHERE  T1."TaxCode" like 'IGST%' and (T1."ItemCode" like '%SER%') a
 		END IF;
 	End If;
 End If;
+
+----------------------------- PR Generated - QuotePilot --------------------------------------------
+IF (:object_type = '1470000113' AND (:transaction_type IN ('A'))) THEN
+
+	select count(T0."DocEntry") INTO Temp
+	from OPRQ T0
+	JOIN PRQ1 T1 ON T0."DocEntry" = T1."DocEntry"
+	JOIN OITM T2 ON T2."ItemCode" = T1."ItemCode"
+	WHERE (T1."ItemCode" LIKE 'OF%' OR T1."ItemCode" LIKE 'PC%' or T1."ItemCode" LIKE 'SC%' or T1."ItemCode" LIKE 'DI%') and T2."U_QPSendRFQ" = 'Yes'
+	and T0."DocEntry"=:list_of_cols_val_tab_del;
+
+	If :Temp > 0 then
+
+		SELECT T0."DocEntry" INTO DocEntry FROM OPRQ T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
+
+		MailID = 'mira@minalspecialities.com';
+		Mobile := '';
+		EmailCC := '';
+		EmailBCC := 'sap@matangiindustries.com,sap2@matangiindustries.com,sap1@matangiindustries.com';
+		ObjectType := 'A';
+		Mobi_TYPE := 'PR Generated - QuotePilot';
+		Select CURRENT_SCHEMA Into DBName from Dummy;
+		If(:DBName = 'MSPL') Then
+			CALL "MOBIALERT"."Add_Config_Proc" (334,:DocEntry,:transaction_type,:MailID,:Mobile,:EmailCC,:EmailBCC,:ObjectType,:Mobi_TYPE);
+		END IF;
+	End If;
+End If;
+
 --------------------------------------------------------------------------------------------------------------------------------
 -- Select the return values
 select :error, :error_message FROM dummy;

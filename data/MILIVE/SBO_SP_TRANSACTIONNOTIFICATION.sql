@@ -23719,7 +23719,7 @@ END IF;
 -----------------------------------------------------------------------------------------
 -- PURCHASE ORDER DRAFT VALIDATION (ObjType 112 -> Base ObjType 22)
 -----------------------------------------------------------------------------------------
-IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+/*IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
         DECLARE ErrorCount INT := 0;
         DECLARE DraftObjType NVARCHAR(10);
         DECLARE ErrorLineStr NVARCHAR(10) := '';
@@ -23877,7 +23877,7 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
                 END IF;
             END IF;
         END IF;
-END IF;
+END IF;*/
 -----------------------------------------------------------------------------------------
 -- PURCHASE ORDER POSTING VALIDATION (ObjType 22)
 -----------------------------------------------------------------------------------------
@@ -23951,7 +23951,7 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
         END IF;
 
         -- Validation 50004: License Num must exist in @LICENSEMANAGER and not be expired
-        IF :error = 0 THEN
+        /*IF :error = 0 THEN
             SELECT COUNT(*) INTO ErrorCount FROM POR1 T1
             WHERE T1."DocEntry" = :list_of_cols_val_tab_del
               AND (T1."ItemCode" LIKE '%FG%' OR T1."ItemCode" LIKE '%RM%' OR T1."ItemCode" LIKE '%TR%')
@@ -23970,7 +23970,7 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
                 error := 50004;
                 error_message := 'Invalid or Expired License Number selected. Must exist in License Manager. [Row: ' || :ErrorLineStr || ', Item: ' || :ErrorItemStr || ']';
             END IF;
-        END IF;
+        END IF;*/
 
         -- Validation 50005: Total License Quantity must match PO Row Quantity (Skipped if License 1 is 'No Required')
         IF :error = 0 THEN
@@ -24088,7 +24088,7 @@ END IF;
 -----------------------------------------------------------------------------------------
 -- PURCHASE ORDER DRAFT VALIDATION: License Balance Check
 -----------------------------------------------------------------------------------------
-IF :object_type = '112' AND (:transaction_type = 'A') THEN
+/*IF :object_type = '112' AND (:transaction_type = 'A') THEN
         DECLARE ErrorCount INT := 0;
         DECLARE DraftObjType NVARCHAR(10);
         DECLARE ErrorLineStr NVARCHAR(10) := '';
@@ -24228,7 +24228,7 @@ IF :object_type = '112' AND (:transaction_type = 'A') THEN
                error_message := 'Total License Balance Quantity exceeded! You cannot allocate more quantity than the available balance for the selected license. [Draft - Row: ' || :ErrorLineStr || ', Item: ' || :ErrorItemStr || ']';
             END IF;
         END IF;
-END IF;
+END IF;*/
 -----------------------------------------------------------------------------------------
 -- PURCHASE ORDER POSTING VALIDATION: License Balance Check
 -----------------------------------------------------------------------------------------
