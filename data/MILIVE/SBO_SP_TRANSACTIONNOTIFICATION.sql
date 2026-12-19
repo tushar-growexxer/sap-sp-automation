@@ -905,15 +905,36 @@ IF Object_type = '17' AND (:transaction_type = 'A' or :transaction_type = 'U') T
 -- Validation 30021: Consignee Manual Entry Not Allowed
 -- =====================================================
 IF Series LIKE 'EX%' THEN
-        IF EXISTS		(SELECT 1 FROM ORDR T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del
-        AND
-        NOT EXISTS			(SELECT 1 FROM "@CONSIGNEED" T1 WHERE T1."Code" = T0."CardCode" AND T1."U_Consignee" = T0."U_Consignee_Name"
-		        			AND TO_NVARCHAR(T1."U_ConsigneeAdd") = TO_NVARCHAR(T0."U_Consignee_Add")
-        				    )
-        				) THEN
-        error := 30032;
-        error_message := 'Manual entry not allowed.. Please select Consignee from the master list.';
-    	END IF;
+    DECLARE ConsCnt INT;
+
+    SELECT COUNT(*) INTO ConsCnt
+    FROM ORDR T0
+    WHERE T0."DocEntry" = :list_of_cols_val_tab_del
+      AND NOT EXISTS (
+            SELECT 1 FROM "@CONSIGNEED" T1
+            WHERE T1."Code" = T0."CardCode"
+              AND T1."U_Consignee" = T0."U_Consignee_Name"
+              AND IFNULL(TO_NVARCHAR(T0."U_Consignee_Add"), '') =
+                  LTRIM(
+                        IFNULL(CHAR(13) || NULLIF(TRIM(T1."U_ConsigneeAdd"), ''), '')
+                     || IFNULL(CHAR(13) || NULLIF(TRIM(T1."U_ConsigneeAdd2"), ''), '')
+                     || IFNULL(CHAR(13) || NULLIF(LTRIM(
+                              IFNULL(NULLIF(TRIM(T1."U_City"), ''), '')
+                           || IFNULL(' - ' || NULLIF(TRIM(T1."U_Pincode"), ''), '')
+                           || IFNULL(', '  || NULLIF(TRIM(T1."U_Country"), ''), '')
+                           || IFNULL(', '  || NULLIF(TRIM(T1."U_State"), ''), '')
+                        , ' -,'), ''), '')
+                     || IFNULL(CHAR(13) || NULLIF(LTRIM(
+                              IFNULL('Contact No. : ' || NULLIF(TRIM(T1."U_ContactNo"), ''), '')
+                           || IFNULL(', Email Id : '  || NULLIF(TRIM(T1."U_Email"), ''), '')
+                        , ', '), ''), '')
+                  , CHAR(13))
+          );
+
+    IF ConsCnt > 0 THEN
+        error := 30021;
+        error_message := N'Manual entry not allowed.. Please select Consignee from the master list.';
+    END IF;
 END IF;
     -- ===================================================
     -- SECTION 4: LINE LEVEL VALIDATIONS - COMBINED LOOP
@@ -1585,19 +1606,40 @@ IF Object_type = '112' AND (:transaction_type = 'A' or :transaction_type = 'U') 
             END IF;
         END IF;
 -- =====================================================
--- Validation 30021: Consignee Manual Entry Not Allowed
+-- Validation 30021: Consignee Manual Entry Not Allowed [Draft]
 -- =====================================================
-
 IF SOSeries LIKE 'EX%' THEN
-        IF EXISTS		(SELECT 1 FROM ODRF T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del and T0."ObjType" = '17'
-        AND
-        NOT EXISTS			(SELECT 1 FROM "@CONSIGNEED" T1 WHERE T1."Code" = T0."CardCode" AND T1."U_Consignee" = T0."U_Consignee_Name"
-		        			AND TO_NVARCHAR(T1."U_ConsigneeAdd") = TO_NVARCHAR(T0."U_Consignee_Add")
-        				    )
-        				) THEN
-        error := 30032;
-        error_message := 'Manual entry not allowed.. Please select Consignee from the master list.';
-    	END IF;
+    DECLARE ConsCnt INT;
+
+    SELECT COUNT(*) INTO ConsCnt
+    FROM ODRF T0
+    WHERE T0."DocEntry" = :list_of_cols_val_tab_del
+      AND T0."ObjType" = '17'
+      AND NOT EXISTS (
+            SELECT 1 FROM "@CONSIGNEED" T1
+            WHERE T1."Code" = T0."CardCode"
+              AND T1."U_Consignee" = T0."U_Consignee_Name"
+              AND IFNULL(TO_NVARCHAR(T0."U_Consignee_Add"), '') =
+                  LTRIM(
+                        IFNULL(CHAR(13) || NULLIF(TRIM(T1."U_ConsigneeAdd"), ''), '')
+                     || IFNULL(CHAR(13) || NULLIF(TRIM(T1."U_ConsigneeAdd2"), ''), '')
+                     || IFNULL(CHAR(13) || NULLIF(LTRIM(
+                              IFNULL(NULLIF(TRIM(T1."U_City"), ''), '')
+                           || IFNULL(' - ' || NULLIF(TRIM(T1."U_Pincode"), ''), '')
+                           || IFNULL(', '  || NULLIF(TRIM(T1."U_Country"), ''), '')
+                           || IFNULL(', '  || NULLIF(TRIM(T1."U_State"), ''), '')
+                        , ' -,'), ''), '')
+                     || IFNULL(CHAR(13) || NULLIF(LTRIM(
+                              IFNULL('Contact No. : ' || NULLIF(TRIM(T1."U_ContactNo"), ''), '')
+                           || IFNULL(', Email Id : '  || NULLIF(TRIM(T1."U_Email"), ''), '')
+                        , ', '), ''), '')
+                  , CHAR(13))
+          );
+
+    IF ConsCnt > 0 THEN
+        error := 30021;
+        error_message := N'Manual entry not allowed.. Please select Consignee from the master list. [Draft]';
+    END IF;
 END IF;
 
         ----------------------------------------------------------------------------------------------------
@@ -2936,12 +2978,11 @@ IF :object_type = '1470000113' AND (:transaction_type = 'A' OR :transaction_type
 			END IF;
 		END IF;
 
-		IF :SeriesName LIKE 'EG%' THEN
+		IF SUBSTRING(UPPER(:ItemCode), 3, 2) NOT IN ('FG', 'RM', 'PM', 'TR') THEN
 
 			SELECT COUNT(T0."DocEntry") INTO TEMP_COUNTER FROM OPRQ T0 Inner Join PRQ1 T1 on T0."DocEntry"=T1."DocEntry"
-			Inner Join NNM1 T2 on T0."Series"=T2."Series"
 			Inner Join OWHS T3 on T1."WhsCode"=T3."WhsCode"
-			WHERE ifnull(T1."U_CapxOpex",'')='' and T2."SeriesName" like 'EG%' and T1."VisOrder"=MIN_ROW and T0."DocEntry" = :list_of_cols_val_tab_del;
+			WHERE ifnull(T1."U_CapxOpex",'')='' and T1."VisOrder"=MIN_ROW and T0."DocEntry" = :list_of_cols_val_tab_del;
 
 			(select (case when ifnull("U_CapxOpex",'')='capx' then 'Capex' when ifnull("U_CapxOpex",'')='opex' then 'Opex' end) into Typ from PRQ1 where "DocEntry" = :list_of_cols_val_tab_del and "VisOrder"=MIN_ROW);
 
@@ -3207,12 +3248,11 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 				END IF;
 			END IF;
 
-			IF :SeriesName LIKE 'EG%' THEN
+			IF SUBSTRING(UPPER(:ItemCode), 3, 2) NOT IN ('FG', 'RM', 'PM', 'TR') THEN
 
 				SELECT COUNT(T0."DocEntry") INTO TEMP_COUNTER FROM ODRF T0 Inner Join DRF1 T1 on T0."DocEntry"=T1."DocEntry"
-				Inner Join NNM1 T2 on T0."Series"=T2."Series"
 				Inner Join OWHS T3 on T1."WhsCode"=T3."WhsCode"
-				WHERE ifnull(T1."U_CapxOpex",'')='' and T2."SeriesName" like 'EG%' and T1."VisOrder"=MIN_ROW and T0."DocEntry" = :list_of_cols_val_tab_del and T0."ObjType"='1470000113';
+				WHERE ifnull(T1."U_CapxOpex",'')='' and T1."VisOrder"=MIN_ROW and T0."DocEntry" = :list_of_cols_val_tab_del and T0."ObjType"='1470000113';
 
 				(select (case when ifnull("U_CapxOpex",'')='capx' then 'Capex' when ifnull("U_CapxOpex",'')='opex' then 'Opex' end) into Typ from DRF1 T0 JOIN ODRF T1 on T0."DocEntry"=T1."DocEntry" where T0."DocEntry" = :list_of_cols_val_tab_del and T0."VisOrder"=MIN_ROW and T1."ObjType"='1470000113');
 
@@ -23951,7 +23991,7 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
         END IF;
 
         -- Validation 50004: License Num must exist in @LICENSEMANAGER and not be expired
-        /*IF :error = 0 THEN
+        IF :error = 0 THEN
             SELECT COUNT(*) INTO ErrorCount FROM POR1 T1
             WHERE T1."DocEntry" = :list_of_cols_val_tab_del
               AND (T1."ItemCode" LIKE '%FG%' OR T1."ItemCode" LIKE '%RM%' OR T1."ItemCode" LIKE '%TR%')
@@ -23970,7 +24010,7 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
                 error := 50004;
                 error_message := 'Invalid or Expired License Number selected. Must exist in License Manager. [Row: ' || :ErrorLineStr || ', Item: ' || :ErrorItemStr || ']';
             END IF;
-        END IF;*/
+        END IF;
 
         -- Validation 50005: Total License Quantity must match PO Row Quantity (Skipped if License 1 is 'No Required')
         IF :error = 0 THEN
