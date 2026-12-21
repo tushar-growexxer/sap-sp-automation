@@ -2844,6 +2844,10 @@ IF :object_type = '1470000113' AND (:transaction_type = 'A' OR :transaction_type
     DECLARE PackingCapacity DOUBLE;
     DECLARE RowPriority NVARCHAR(10);
 
+	SELECT COUNT(*) INTO TEMP_COUNTER
+	FROM OPRQ T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+
+	IF :TEMP_COUNTER > 0 THEN
 
 	SELECT T0."DocDate", T0."ReqDate", T0."TaxDate"
 	INTO DocDate, ReqDate, TaxDate
@@ -3072,6 +3076,8 @@ IF :object_type = '1470000113' AND (:transaction_type = 'A' OR :transaction_type
 
 		MIN_ROW := MIN_ROW + 1;
 	END WHILE;
+
+	END IF;   -- closes OPRQ exists check
 END IF;
 
 

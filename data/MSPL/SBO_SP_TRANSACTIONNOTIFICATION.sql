@@ -2171,11 +2171,6 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
             error_message := N'For unit 3 do not select project at row ' || MIN_ROW + 1;
         END IF;
 
-        /*IF UserCode LIKE '%dispatch%' AND IFNULL(BaseTypeUDF, '') <> 'NA' THEN
-            error := -40010;
-            error_message := N'select NA as base type at row ' || MIN_ROW + 1;
-        END IF;*/
-
         IF (ItemCode LIKE 'FA%' AND ItemType = 'F') THEN
             SELECT T1."BPLId" INTO ItemBranch FROM OITM T0
             INNER JOIN OACS T1 ON T0."AssetClass" = T1."Code"
@@ -2211,10 +2206,10 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
 	            error_message := N'You have selected a Service Series. Please select a Service item at row ' || MIN_ROW + 1;
     	    END IF;
 
-        	/*IF Suffix LIKE 'PO%' AND ItemClass = '1' AND SeriesName like 'DM%' THEN
+        	IF Suffix LIKE 'PO%' AND ItemClass = '1' AND SeriesName like 'DM%' THEN
             	error := -40016;
 	            error_message := N'You have selected a Material Series. Please select a Material item at row ' || MIN_ROW + 1;
-    	    END IF;*/
+    	    END IF;
         END IF;
 
         SELECT COUNT(*) INTO TempCounter FROM DUMMY WHERE ItemCode LIKE '%RM%' OR ItemCode LIKE '%FG%' OR ItemCode LIKE '%TR%';
@@ -2229,7 +2224,7 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
             END IF;
         END IF;
 
-        /*IF BaseDocEntry IS NOT NULL THEN
+        IF BaseDocEntry IS NOT NULL THEN
             SELECT DAYS_BETWEEN(T1."DocDate", DocDate) INTO DaysDifference FROM OPRQ T1
             INNER JOIN PRQ1 T2 ON T1."DocEntry" = T2."DocEntry"
             INNER JOIN POR1 T3 ON T2."DocEntry" = T3."BaseEntry" AND T2."LineNum" = T3."BaseLine"
@@ -2243,7 +2238,7 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
                 error := -40020;
                 error_message := N'PO not allowed to enter less than PR date.';
             END IF;
-        END IF;*/
+        END IF;
 
         IF PlaceOfSupply <> ShipToState AND TaxCode NOT LIKE 'IGST%' THEN
             error := -40061;
@@ -2293,12 +2288,12 @@ IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
         END IF;
     END IF;
 
-    /*IF :transaction_type = 'A' THEN
+    IF :transaction_type = 'A' THEN
         IF DAYS_BETWEEN(DocDate, NOW()) >= 3 THEN
             error := -40023;
             error_message := N'POs older than 3 days are not allowed.';
         END IF;
-    END IF;*/
+    END IF;
 
     IF :transaction_type = 'A' AND DeliveryDate < DocDate THEN
         error := -40024;
@@ -2767,6 +2762,11 @@ IF :object_type = '1470000113' AND (:transaction_type = 'A' OR :transaction_type
     DECLARE PackingCapacity DOUBLE;
     DECLARE RowPriority NVARCHAR(10);
 
+	SELECT COUNT(*) INTO TEMP_COUNTER
+	FROM OPRQ T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
+
+	IF :TEMP_COUNTER > 0 THEN
+
 	-- Header-Level Validations
 	-----------------------------------------------------------------------------------
 	SELECT T0."DocDate", T0."ReqDate", T0."TaxDate"
@@ -2911,7 +2911,7 @@ IF :object_type = '1470000113' AND (:transaction_type = 'A' OR :transaction_type
 			END IF;
 		END IF;
 
-		IF :SeriesName LIKE 'EG%' THEN
+		IF SUBSTRING(UPPER(:ItemCode), 3, 2) NOT IN ('FG', 'RM', 'PM', 'TR') THEN
 
 			SELECT COUNT(T0."DocEntry") INTO TEMP_COUNTER FROM OPRQ T0 Inner Join PRQ1 T1 on T0."DocEntry"=T1."DocEntry"
 			Inner Join NNM1 T2 on T0."Series"=T2."Series"
@@ -2986,6 +2986,8 @@ IF :object_type = '1470000113' AND (:transaction_type = 'A' OR :transaction_type
 
 		MIN_ROW := MIN_ROW + 1;
 	END WHILE;
+
+	END IF;   -- closes OPRQ exists check
 END IF;
 
 -- =================================================================================================================================
@@ -3171,7 +3173,7 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 				END IF;
 			END IF;
 
-			IF :SeriesName LIKE 'EG%' THEN
+		IF SUBSTRING(UPPER(:ItemCode), 3, 2) NOT IN ('FG', 'RM', 'PM', 'TR') THEN
 
 				SELECT COUNT(T0."DocEntry") INTO TEMP_COUNTER FROM ODRF T0 Inner Join DRF1 T1 on T0."DocEntry"=T1."DocEntry"
 				Inner Join NNM1 T2 on T0."Series"=T2."Series"
