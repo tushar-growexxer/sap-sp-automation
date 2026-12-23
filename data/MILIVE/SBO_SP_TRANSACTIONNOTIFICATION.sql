@@ -3984,7 +3984,7 @@ DECLARE JrnlMemo Nvarchar(50);
 END IF;
 -------------2PC-FLOR
 ----------------UNIT-II-----Goods issue------
-IF object_type = '60' AND (:transaction_type = 'A') THEN
+/*IF object_type = '60' AND (:transaction_type = 'A') THEN
 DECLARE MinGI Int;
 DECLARE MaxGI Int;
 DECLARE WhsGI Nvarchar(50);
@@ -4030,7 +4030,7 @@ DECLARE JrnlMemo Nvarchar(50);
 		MinGI := MinGI+1;
 	END WHILE;
 	END IF;
-END IF;
+END IF;*/
 
 ----------------UNIT-II -----issue for production------
 IF object_type = '60' AND (:transaction_type = 'A') THEN
@@ -9699,7 +9699,7 @@ DECLARE MaxPR int;
 	END WHILE;
 END IF;
 ---------------RM Direct Issue-------------
-IF object_type = '60' AND (:transaction_type = 'A' OR :transaction_type = 'U')   THEN
+/*IF object_type = '60' AND (:transaction_type = 'A' OR :transaction_type = 'U')   THEN
 Declare ICode Nvarchar(150);
 Declare Iname Nvarchar(500);
 Declare Srs Nvarchar(150);
@@ -9741,7 +9741,7 @@ DECLARE MaxGI int;
 	     	END IF;
 	     MinGI=MinGI+1;
 		END WHILE;
-END IF;
+END IF;*/
 
 IF object_type = '59' AND (:transaction_type = 'A')  THEN
 Declare ICode Nvarchar(150);
@@ -22401,7 +22401,7 @@ WHERE T4."BatchNum" is null and T1."DocEntry"=:list_of_cols_val_tab_del;
     END WHILE;
 END IF;
 
-/*IF :object_type = '17' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+IF :object_type = '17' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
     DECLARE CustomerRef NVARCHAR(100);
     DECLARE TotalQty INT;
     DECLARE SumQty INT;
@@ -22462,7 +22462,7 @@ END IF;
 	        error_message := 'Customer Total Quantity must match across all Sales Orders with the same Customer Reference No. ( '|| OtherTotalQty || ' Qty).';
 	    END IF;
 	END IF;
-END IF;*/
+END IF;
 
 IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
 	SELECT T0."ObjType" INTO DraftObj FROM ODRF T0 WHERE T0."DocEntry" = :list_of_cols_val_tab_del;
@@ -22516,7 +22516,7 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 
 	    END IF;
 
-	   /* IF (OtherTotalQtyMax IS NOT NULL AND OtherTotalQtyMin IS NOT NULL) AND ((IFNULL(OtherTotalQtyMax,0) <> IFNULL(TotalQty,0)) OR (IFNULL(OtherTotalQtyMin,0) <> IFNULL(TotalQty,0))) THEN
+	    IF (OtherTotalQtyMax IS NOT NULL AND OtherTotalQtyMin IS NOT NULL) AND ((IFNULL(OtherTotalQtyMax,0) <> IFNULL(TotalQty,0)) OR (IFNULL(OtherTotalQtyMin,0) <> IFNULL(TotalQty,0))) THEN
 			error := -1230;
 		    error_message := 'Customer Total Quantity must match across all Sales Orders with the same Customer Reference No. ( '|| IFNULL(OtherTotalQtyMax,OtherTotalQtyMin) || ' Qty).';
 
@@ -22604,7 +22604,7 @@ IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U')
 			    END IF;
 
 			END IF;
-		END IF;*/
+		END IF;
 	END IF;
 END IF;
 

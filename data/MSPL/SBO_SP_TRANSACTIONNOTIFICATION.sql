@@ -1070,7 +1070,7 @@ IF Object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
             -----------------------------------------
 
 
-				 IF SOItemCode NOT LIKE 'DIBP%' AND SOItemCode NOT LIKE 'PCPM%' AND SOItemCode NOT LIKE 'WSTG%' AND SOItemCode NOT LIKE 'EECA%' AND UPPER(SOPackType) NOT LIKE '%TANK%' THEN
+				 IF SOItemCode NOT LIKE 'DIBP%' AND SOItemCode NOT LIKE 'PCPM%' AND SOItemCode NOT LIKE 'WSTG%' AND SOItemCode NOT LIKE 'EECA%' AND UPPER(SOPackType) NOT LIKE '%Tank%' THEN
                  SELECT T0."U_Pack1C", T0."U_Pack2C", T0."U_Pack3C", T0."U_Pack4C", T0."U_Pack5C", T0."U_Pack6C", T0."U_Pack7C", T0."U_Pack8C", T0."U_Pack9C", T0."U_Pack10C", T0."U_Pack11C", T0."U_Pack12C", T0."U_Pack13C", T0."U_Pack14C", T0."U_Pack15C"
                  INTO Pack1C, Pack2C, U_Pack3C, U_Pack4C, U_Pack5C, U_Pack6C, U_Pack7C, U_Pack8C, U_Pack9C, U_Pack10C, U_Pack11C, U_Pack12C, U_Pack13C, U_Pack14C, U_Pack15C
                  FROM "@SOPACKING" T0 WHERE T0."Code" = SOItemCode;
@@ -1079,7 +1079,7 @@ IF Object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') 
                  INTO Pack1, Pack2, U_Pack3, U_Pack4, U_Pack5, U_Pack6, U_Pack7, U_Pack8, U_Pack9, U_Pack10, U_Pack11, U_Pack12, U_Pack13, U_Pack14, U_Pack15
                  FROM "@SOPACKING" T0 WHERE T0."Code" = SOItemCode;
 
-                 IF (:SOCmnt NOT LIKE '%sample%') AND (:SOPackType NOT LIKE 'ISO%') THEN
+                 IF (:SOCmnt NOT LIKE '%sample%') AND (:SOPackType NOT LIKE 'ISO%') AND (:SOPackType NOT LIKE 'Tanker%') THEN
 
                     -- Validation 31030: Capacity Check
                     IF (:Capacity != IFNULL(:Pack1C, -1)) AND (:Capacity != IFNULL(:Pack2C, -1)) AND
@@ -1713,7 +1713,7 @@ IF Object_type = '17' AND (:transaction_type = 'A' OR :transaction_type = 'U') T
             INTO Pack1, Pack2, U_Pack3, U_Pack4, U_Pack5, U_Pack6, U_Pack7, U_Pack8, U_Pack9, U_Pack10, U_Pack11, U_Pack12, U_Pack13, U_Pack14, U_Pack15
             FROM "@SOPACKING" T0 WHERE T0."Code" = SOItemCode;
 
-            IF SOCmnt NOT LIKE '%sample%' AND SOPackType NOT LIKE 'ISO%' THEN
+            IF SOCmnt NOT LIKE '%sample%' AND SOPackType NOT LIKE 'ISO%' AND SOPackType NOT LIKE 'Tanker%' THEN
                 IF Capacity NOT IN (Pack1C, Pack2C, U_Pack3C, U_Pack4C, U_Pack5C, U_Pack6C, U_Pack7C, U_Pack8C, U_Pack9C, U_Pack10C, U_Pack11C, U_Pack12C, U_Pack13C, U_Pack14C, U_Pack15C) THEN
                     error := 32029;
                     error_message := N'Invalid capacity selected. Choose from the list.';

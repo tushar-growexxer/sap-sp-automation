@@ -906,7 +906,7 @@ IF (:object_type = '19' AND (:transaction_type IN ('A','U'))) THEN
 END IF;
 
 -------------------------------------Sales Order PI ------------------------------------------------------------------------------------
-IF (:object_type = '17' AND (:transaction_type IN ('A','U'))) THEN
+/*IF (:object_type = '17' AND (:transaction_type IN ('A','U'))) THEN
 
 	select count(*) into Temp from ordr where "CardCode" LIKE 'C_E%' and "DocEntry"=:list_of_cols_val_tab_del;
 
@@ -962,7 +962,7 @@ IF (:object_type = '17' AND (:transaction_type IN ('A','U'))) THEN
 				CALL "MOBIALERT"."Add_Config_Proc" (117,:DocEntry,:transaction_type,:MailID,:Mobile,:EmailCC,:EmailBCC,:ObjectType,:Mobi_TYPE);
 			END IF;
 	End If;
-End If;
+End If;*/
 
 -------------------------------------Sales Order Layouts ------------------------------------------------------------------------------------
 IF (:object_type = '17' AND (:transaction_type IN ('A','U'))) THEN
@@ -1306,7 +1306,7 @@ where T0."CANCELED"='N' and T1."BaseType"='1470000113' and T2."ItmsGrpCod" in ('
 If :Temp > 0 then
 
 		SELECT T0."DocEntry" INTO DocEntry FROM OPOR T0 WHERE T0."DocEntry"=:list_of_cols_val_tab_del;
-		MailID:= 'devarsh@matangiindustries.com';
+		MailID:= 'sap2@matangiindustries.com';
 		Mobile := '';
 		EmailCC := 'sap@matangiindustries.com,sap2@matangiindustries.com';
 		EmailBCC := '';
