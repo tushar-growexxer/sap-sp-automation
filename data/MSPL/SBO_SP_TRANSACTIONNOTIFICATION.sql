@@ -23631,7 +23631,7 @@ END IF;
 -----------------------------------------------------------------------------------------
 -- PURCHASE ORDER POSTING VALIDATION (ObjType 22)
 -----------------------------------------------------------------------------------------
-IF :object_type = '22' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+IF :object_type = '22' AND (:transaction_type = 'A') THEN
 
         DECLARE ErrorCount INT := 0;
         DECLARE ErrorLineStr NVARCHAR(10) := '';
@@ -23840,7 +23840,7 @@ END IF;
 -----------------------------------------------------------------------------------------
 -- PURCHASE ORDER DRAFT VALIDATION: License Balance Check
 -----------------------------------------------------------------------------------------
-IF :object_type = '112' AND (:transaction_type = 'A' OR :transaction_type = 'U') THEN
+IF :object_type = '112' AND (:transaction_type = 'A') THEN
         DECLARE ErrorCount INT := 0;
         DECLARE DraftObjType NVARCHAR(10);
         DECLARE ErrorLineStr NVARCHAR(10) := '';
